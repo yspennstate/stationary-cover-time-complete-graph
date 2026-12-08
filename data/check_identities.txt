@@ -1,0 +1,18 @@
+PASS set-hitting formula, Lemma 7.3, n=5, trial 0
+PASS q(A) = n - 1^T B_CC^-1 1, n=5, trial 0
+PASS endpoint identity (3), n=5, trial 0
+PASS inclusion-exclusion = visited-set recursion, n=5, trial 0
+PASS holding identity and symmetry of M, n=5, trial 0
+PASS set-hitting formula, Lemma 7.3, n=6, trial 1
+PASS q(A) = n - 1^T B_CC^-1 1, n=6, trial 1
+PASS endpoint identity (3), n=6, trial 1
+PASS inclusion-exclusion = visited-set recursion, n=6, trial 1
+PASS set-hitting formula, Lemma 7.3, n=5, trial 2
+PASS q(A) = n - 1^T B_CC^-1 1, n=5, trial 2
+PASS endpoint identity (3), n=5, trial 2
+PASS inclusion-exclusion = visited-set recursion, n=5, trial 2
+PASS holding identity and symmetry of M, n=5, trial 2
+PASS set-hitting formula, Lemma 7.3, n=6, trial 3
+PASS q(A) = n - 1^T B_CC^-1 1, n=6, trial 3
+PASS endpoint identity (3), n=6, trial 3
+PASS inclusion-exclusion = visited-set recursion, n=6, trial 3

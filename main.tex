@@ -1,0 +1,967 @@
+\documentclass[11pt]{amsart}
+
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{microtype}
+\usepackage{hyperref}
+\usepackage{xurl}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\Pb}{\mathbb{P}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\one}{\mathbf 1}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\cK}{\mathcal K}
+\newcommand{\eps}{\varepsilon}
+
+\title[Stationary cover time of large graphs]{The complete graph minimizes the stationary cover time among large connected graphs}
+
+\author{Yitzchak Shmalo}
+\address{Einstein Institute of Mathematics and the Rachel and Selim Benin School of Computer Science and Engineering, The Hebrew University of Jerusalem, Jerusalem, Israel. Work done while in research partnership with Axia (BRAG Research Partnership).}
+\email{yitzchak.shmalo@mail.huji.ac.il}
+
+\begin{document}
+
+\begin{abstract}
+Let $C$ be the cover time of simple random walk on a connected simple graph with $n$ vertices, started from its stationary distribution, with the starting vertex counted as visited. Aldous and Fill asked whether every reversible Markov chain on $n$ states satisfies $\E_\pi C\ge(n-1)H_{n-1}$, the value for the complete graph $K_n$. We prove this inequality for simple random walk on every connected simple graph with $n\ge N$ vertices, where $N$ is an absolute but non-explicit constant, also after adding arbitrary holding probabilities at the vertices. Equality holds only for $K_n$ without holding. By an exact integer computation the same statement holds for all $11{,}989{,}763$ connected simple graphs with $2\le n\le 10$ vertices. The orders $11\le n<N$ and chains with general conductances are not covered. The proof combines a weighted form of Matthews' record identity, which treats graphs of average degree $n^{\theta}$ with $\theta<1/2$, with an expansion of the probability of covering a set of vertices by a given time, which treats average degrees $n^{1/2+o(1)}$ and larger; graphs close to $K_n$ are handled by a second-order expansion along the segment from $K_n$.
+\end{abstract}
+
+\maketitle
+
+\section{Introduction}
+
+Let $X$ be an irreducible reversible Markov chain on a finite set $V$ with $|V|=n$ and stationary law $\pi$. Let $T_j=\min\{t\ge0:X_t=j\}$ and let $C=\max_{j}T_j$ be the cover time; the initial state counts as visited at time $0$. For simple random walk on the complete graph $K_n$ started anywhere, $C$ is a sum of independent geometric variables and $\E C=(n-1)H_{n-1}$, where $H_m=\sum_{j=1}^m1/j$. Aldous and Fill~\cite[Chapter~6, Open Problem~6.30]{AF} asked to prove that every reversible chain on $n$ states satisfies
+\begin{equation}\label{eq:AF}
+ \E_\pi C\ \ge\ (n-1)H_{n-1}.
+\end{equation}
+The stationary start matters: in~\cite[Example~6.29]{AF} a leaf attached to $K_n$ gives a chain on $n+1$ states whose cover time from the leaf is smaller than $nH_n$.
+
+In this paper the chain is simple random walk on a connected simple graph $G=(V,E)$, possibly with holding: at vertex $x$ the walk stays put with probability $\theta_x\in[0,1)$ and otherwise moves to a uniformly chosen neighbour. We write $\E_\pi C(G,\theta)$ for the stationary expected cover time of this chain and $\E_\pi C(G)$ when $\theta\equiv0$.
+
+\begin{theorem}\label{thm:main}
+There is an absolute constant $N$ such that for every connected simple graph $G$ on $n\ge N$ vertices and every $\theta\in[0,1)^V$,
+\[
+ \E_\pi C(G,\theta)\ \ge\ (n-1)H_{n-1},
+\]
+with equality if and only if $G=K_n$ and $\theta\equiv0$.
+\end{theorem}
+
+\begin{theorem}\label{thm:census}
+The conclusion of Theorem~\ref{thm:main} holds for every connected simple graph on $n$ vertices with $2\le n\le10$.
+\end{theorem}
+
+Theorem~\ref{thm:census} is a finite computation (Section~\ref{sec:census}); Table~\ref{tab:census} lists, for each order, the noncomplete graph closest to equality. The constant $N$ in Theorem~\ref{thm:main} is obtained by compactness arguments and no value for it is extracted; the orders $11\le n<N$ are therefore not covered by either theorem. Open Problem~6.30 concerns all reversible chains, that is, arbitrary symmetric conductances and holding, at every $n$. Theorems~\ref{thm:main} and~\ref{thm:census} answer it for simple random walk with holding on graphs of order at least $N$ or at most $10$, and leave it open in general.
+
+\subsection*{Prior work}
+The inequality~\eqref{eq:AF} is Open Problem~6.30 of Aldous and Fill~\cite[Section~6.6.4]{AF}. Aldous~\cite{Ald89} proved general lower bounds for cover times of reversible chains and of random walks on graphs. For random walk on an unweighted graph, Feige~\cite{Fei95} proved that the cover time from every starting vertex is at least $(1-o(1))n\ln n$; this is~\cite[Theorem~6.31]{AF}. Matthews~\cite{Mat88} introduced the method of random target orders; in the form of~\cite[Theorem~2.26]{AF} it gives $\min_v\E_vC\ge H_{n-1}\min_{i\ne j}\E_iT_j$. Shmalo~\cite[Theorem~1]{Shm26} proved~\eqref{eq:AF} for all reversible chains with $n=3$ and $n=4$, with equality only for $K_n$, and proved~\cite[Proposition~3]{Shm26} that a lower bound $\E_\pi C\ge c_0$ for a chain without holding survives the addition of arbitrary holding when $\E_xC\ge c_0/2$ for every state $x$. For graphs with minimum degree at least $\theta n$ and conductance above an explicit threshold, Cooper, Frieze and Pegden~\cite[Theorem~1]{CFP19} determined the cover time up to a factor $1\pm\epsilon$. An asymptotic of this kind does not decide the sign of $\E_\pi C-(n-1)H_{n-1}$, which is much smaller than $n\log n$: for $K_{10}$ minus an edge it equals $0.1959\ldots$ (Table~\ref{tab:census}), and for $K_n$ minus an edge it is at least $c\log n/n^2$ for large $n$ by Theorem~\ref{thm:nearcomplete}.
+
+Before this paper,~\eqref{eq:AF} was known for $n\le4$~\cite{Shm26}, and for graphs the leading term $(1-o(1))n\ln n$ of the cover time was known from every start~\cite{Fei95}, which does not decide the sign of $\E_\pi C-\cK_n$. Theorem~\ref{thm:main} proves the exact inequality, with its equality case, for simple random walk with arbitrary holding on all sufficiently large connected simple graphs, without any assumption on degrees, density or mixing; Theorem~\ref{thm:census} proves it for all simple graphs with at most ten vertices. The holding step uses Shmalo's identity~\cite[Proposition~3 and identity~(3)]{Shm26} together with Feige's theorem. The new ingredients are a weighted record identity with exponential target priorities and residual commute times (Lemma~\ref{lem:records}), a bound for the cost of consecutive records (Lemma~\ref{lem:marks}), an expansion of the probability that a prescribed set of vertices has been covered by a given time with hypotheses only on that set (Proposition~\ref{prop:expansion}), and a second-order expansion of $\E_\pi C$ along the segment from $K_n$ to a graph with few missing edges per vertex (Theorem~\ref{thm:nearcomplete}).
+
+\subsection*{Outline}
+Throughout, $d=2|E|/n$ is the average degree. Section~\ref{sec:prelim} collects identities valid for all reversible chains and the reduction of holding to the chain without holding. The proof of Theorem~\ref{thm:main} for the chain without holding is by contradiction along a sequence of exceptional graphs, split according to the limit of $\log d/\log n$: limit $0$ (Section~\ref{sec:sparse}), limit in $(0,1)$ (Sections~\ref{sec:expansion} and~\ref{sec:middle}) and limit $1$ (Sections~\ref{sec:dense} and~\ref{sec:nearcomplete}). Section~\ref{sec:proofmain} assembles the proof and Section~\ref{sec:census} describes the computation for Theorem~\ref{thm:census}.
+
+\section{Identities for reversible chains}\label{sec:prelim}
+
+\subsection{Notation}
+For an irreducible reversible chain $P$ on $V$ write $H_{ij}=\E_iT_j$, $k_i=\E_\pi T_i$ and $K_{ij}=H_{ij}+H_{ji}$. For a set $A$, $T_A=\min_{j\in A}T_j$ and $C_A=\max_{j\in A}T_j$. A network is a symmetric array of conductances $w_{ij}\ge0$; its walk is $P(i,j)=w_{ij}/\sum_kw_{ik}$. Unless said otherwise networks have no loops ($w_{ii}=0$); then $d_i=\sum_jw_{ij}$, $\mathcal V=\sum_id_i$ and $\pi_i=d_i/\mathcal V$. For simple random walk on a graph we write $r_i=d_i/d=n\pi_i$, $h_i=\sqrt{r_i}$ and $K=n/d$. We write $\ell=\log n$ and $\cK_n=(n-1)H_{n-1}$. Since
+\begin{equation}\label{eq:baseline}
+ nH_n-2-\cK_n=H_n-1-1/n>0\qquad(n\ge3),
+\end{equation}
+a lower bound $nH_n-2$ already exceeds $\cK_n$. For independent unit exponentials $(E_i)$ and positive rates $(\rho_i)_{i\in T}$ put
+\[
+ M(\rho)=\E\max_{i\in T}E_i/\rho_i=\int_0^\infty\Big(1-\prod_{i\in T}(1-e^{-\rho_iy})\Big)\,dy .
+\]
+The map $s\mapsto\E\max_is_iE_i$ is convex and symmetric in $s=(1/\rho_i)$, so $M(\rho)\ge H_{|T|}\cdot|T|^{-1}\sum_i1/\rho_i$; with equal rates $M=H_{|T|}/\rho$. We also use that $v\mapsto f_y(v)=\log(1-e^{-vy})$ is increasing and concave on $(0,\infty)$ for each $y>0$, with $f'_y(v)=y/(e^{vy}-1)$ and $-f''_y(v)=y^2e^{-vy}/(1-e^{-vy})^2$.
+
+\begin{lemma}\label{lem:reversible}
+For an irreducible reversible chain and distinct $i,j$:
+\begin{enumerate}
+\item $H_{ij}-H_{ji}=k_j-k_i$;
+\item if $P$ is the walk of a network, $K_{ij}=\mathcal V R_{ij}$, where $R_{ij}$ is the effective resistance and $\mathcal V$ the total conductance including loops; loops do not change $R_{ij}$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Let $Z=(I-P+\one\pi^T)^{-1}-\one\pi^T$ be the fundamental matrix (equal to $\sum_{t\ge0}(P^t-\one\pi^T)$ when $P$ is aperiodic; see~\cite[(2.6), (2.9)]{AF}). By~\cite[Lemmas~2.11 and~2.12]{AF}, $\pi_ik_i=Z_{ii}$ and $\pi_jH_{ij}=Z_{jj}-Z_{ij}$. Reversibility gives $\pi_iZ_{ij}=\pi_jZ_{ji}$, so $H_{ij}-H_{ji}=Z_{jj}/\pi_j-Z_{ii}/\pi_i+(\pi_jZ_{ji}-\pi_iZ_{ij})/(\pi_i\pi_j)=k_j-k_i$. Part~(2) is~\cite[Corollary~3.11]{AF}; loops do not enter the Laplacian $\operatorname{diag}(\sum_jw_{ij})-w$.
+\end{proof}
+
+\begin{lemma}[Endpoint identity]\label{lem:endpoint}
+Let $P$ be reversible, irreducible and loopless, and put $P_*=\operatorname{diag}(\sqrt\pi)P\operatorname{diag}(\sqrt\pi)^{-1}$, $\Pi=\sqrt\pi\sqrt\pi^{\,T}$, $X=P_*-\Pi$ and $\mathcal A=I-P_*+\Pi$. Then $\mathcal A$ is positive definite, $J=X\mathcal A^{-1}X\succeq0$, and
+\begin{equation}\label{eq:endpoint}
+ k_i=\frac1{\pi_i}-2+\frac{J_{ii}}{\pi_i}\qquad(i\in V).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+$P_*$ is symmetric with eigenvalue $1$ on $\sqrt\pi$, so $\mathcal A$ has eigenvalue $1$ on $\sqrt\pi$ and $1-\lambda\in(0,2]$ on the other eigenvectors. The fundamental matrix in symmetric coordinates is $\mathcal A^{-1}-\Pi$, so by~\cite[Lemma~2.11]{AF} $k_i=(\mathcal A^{-1})_{ii}/\pi_i-1$. Since $X$ commutes with $\mathcal A=I-X$, $\mathcal A^{-1}=I+X+X\mathcal A^{-1}X$, and $X_{ii}=-\pi_i$ because $P$ has no loops.
+\end{proof}
+
+\begin{lemma}[Voltage bounds]\label{lem:voltage}
+For a loopless network and distinct $i,j$,
+\[
+ k_i\ge\mathcal V(1-\pi_i)^2/d_i\ge\mathcal V/d_i-2,\qquad
+ K_{ij}\ge\mathcal V\Big(\frac1{d_i}+\frac1{d_j}-\frac{2w_{ij}}{d_id_j}\Big).
+\]
+\end{lemma}
+
+\begin{proof}
+Let $\mathcal L$ be the Laplacian and $\phi(x)=H_{xi}$. Then $\mathcal L\phi=\mathcal V(\pi-e_i)$ and the energy $\phi^T\mathcal L\phi=\mathcal V\sum_x\pi_x\phi(x)=\mathcal Vk_i$. Cauchy--Schwarz in the energy form with $\psi=e_i$ gives $\mathcal V^2(1-\pi_i)^2=(\psi^T\mathcal L\phi)^2\le d_i\,\mathcal Vk_i$. For the commute time, $R_{ij}\ge(\psi_i-\psi_j)^2/\psi^T\mathcal L\psi$ for every $\psi$; with $\psi=e_i/d_i-e_j/d_j$ the drop is $a=1/d_i+1/d_j$ and the energy is $a+2w_{ij}/(d_id_j)$, and $a^2/(a+x)\ge a-x$. Lemma~\ref{lem:reversible}(2) finishes the proof.
+\end{proof}
+
+\begin{lemma}[Auxiliary loops]\label{lem:aux}
+Let $w$ be a loopless network with degrees $d_i$ and total $\mathcal V$, and let $d'_i\ge d_i$. Let $Q$ be the walk of the network obtained by adding a loop of weight $d'_i-d_i$ at each $i$, and $Q_*=\operatorname{diag}(d')^{-1/2}w'\operatorname{diag}(d')^{-1/2}$ its symmetric form. For distinct $i,j$ and $x=e_i/\sqrt{d'_i}-e_j/\sqrt{d'_j}$,
+\[
+ K_{ij}=\mathcal V\,x^T(I-Q_*)^+x\ \ge\ \mathcal V\,x^T(I+Q_*+Q_*^2+Q_*^3)x\quad\text{and}\quad K_{ij}\ge\mathcal V\,x^T(I+Q_*)x ,
+\]
+where $K_{ij}$ refers to the loopless walk.
+\end{lemma}
+
+\begin{proof}
+The Laplacian $\mathcal L=\operatorname{diag}(d')-w'$ is unchanged by loops and equals $D'^{1/2}(I-Q_*)D'^{1/2}$ with $D'=\operatorname{diag}(d')$. If $\mathcal Lf=e_i-e_j$ then $g=D'^{1/2}f$ solves $(I-Q_*)g=x$, and $x\perp\sqrt{d'}$, the kernel of $I-Q_*$. Hence $R_{ij}=(e_i-e_j)^Tf=x^Tg=x^T(I-Q_*)^+x$, and Lemma~\ref{lem:reversible}(2) gives the identity, with $\mathcal V$ the total conductance of the loopless network. On $\sqrt{d'}^{\perp}$ the eigenvalues $\lambda\in[-1,1)$ of $Q_*$ satisfy $(1-\lambda)^{-1}-(1+\lambda+\lambda^2+\lambda^3)=\lambda^4/(1-\lambda)\ge0$ and $(1-\lambda)^{-1}-(1+\lambda)=\lambda^2/(1-\lambda)\ge0$.
+\end{proof}
+
+For simple random walk on a graph we take $d'_i=d\,r'_i$ with $r'_i\ge r_i$; then $\mathcal V=nd$ and $\mathcal Vx^TYx=n\,z^TYz$ with $z=e_i/h'_i-e_j/h'_j$, $h'_i=\sqrt{r'_i}$. Moreover $(Q_*^l)_{ij}/(h'_ih'_j)=Q^l(i,j)/r'_j$, which is symmetric in $i,j$.
+
+\subsection{Records of exponential priorities}
+
+\begin{lemma}[Weighted record identity]\label{lem:records}
+Let $P$ be irreducible and reversible, $T\subseteq V$ nonempty, and $b_i>0$ for $i\in T$. Let $(B_i)_{i\in T}$ be independent exponential variables with means $b_i$, independent of the chain, and list $T$ in decreasing order of $B$. Call $j\in T$ an extension if every $i\in T$ with $B_i>B_j$ is visited before $j$. Let $F$ be the first element of the list, $U$ the last vertex of $T$ to be visited, and $\mathcal R$ the set of pairs $(i,j)$ of extensions such that $j$ is the next extension after $i$ in the list. Then
+\begin{equation}\label{eq:records}
+ \E_\pi C_T=\E\max_{i\in T}B_i+\tfrac12\E\big[(k_F-b_F)+(k_U-b_U)\big]+\tfrac12\E\sum_{(i,j)\in\mathcal R}(K_{ij}-b_i-b_j).
+\end{equation}
+Moreover, conditionally on the order $u_1,\dots,u_m$ in which the walk first visits the elements of $T$, with rates $\rho_i=1/b_i$, the probability that $(u_k,u_l)$, $k<l$, belongs to $\mathcal R$ is $\int_0^\infty\rho_{u_l}L_{u_ku_l}(y)\,dy$, where
+\[
+ L_{u_ku_l}(y)=p_{u_k}p_{u_l}\prod_{k'>k,\,k'\ne l}(1-p_{u_{k'}}),\qquad p_i=e^{-\rho_iy}.
+\]
+\end{lemma}
+
+\begin{proof}
+Let $j_1=F,j_2,\dots$ be the list and $\tau_s=\max_{q\le s}T_{j_q}$. Then $\tau_1=T_F$ has mean $\E k_F$ since $F$ is independent of the walk, and $\tau_s-\tau_{s-1}>0$ exactly when $j_s$ is an extension other than $F$. In that case $X_{\tau_{s-1}}$ is the previous extension $i$, and by the strong Markov property the conditional mean of $\tau_s-\tau_{s-1}$ is $H_{ij_s}$. Thus $\E_\pi C_T=\E k_F+\E\sum_{(i,j)\in\mathcal R}H_{ij}$. By Lemma~\ref{lem:reversible}(1),
+\[
+ H_{ij}=b_j+\tfrac12(K_{ij}-b_i-b_j)+\tfrac12\big[(k_j-b_j)-(k_i-b_i)\big],
+\]
+and the brackets telescope along the extensions from $F$ to the last one, which is $U$. This leaves $\E\sum_{\text{extensions}}b_j$ in place of $\E\max B$. Conditionally on $u_1,\dots,u_m$, $u_k$ is an extension if and only if $B_{u_k}>B_{u_l}$ for all $l>k$, so
+\[
+ \E\Big[\sum_{\text{ext.}}b_j\,\Big|\,u\Big]=\sum_k\int_0^\infty e^{-\rho_{u_k}t}\prod_{l>k}(1-e^{-\rho_{u_l}t})\,dt=\int_0^\infty\Big(1-\prod_{i\in T}(1-e^{-\rho_it})\Big)dt,
+\]
+because the integrands telescope. The pair $(u_k,u_l)$ is in $\mathcal R$ if and only if $B_{u_l}$ is the largest of $\{B_{u_{k'}}:k'>k\}$ and $B_{u_k}>B_{u_l}$; integrating over the value $y$ of $B_{u_l}$ (in the scale of the rates) gives the stated formula.
+\end{proof}
+
+\begin{lemma}[Last two marks]\label{lem:marks}
+In the setting of Lemma~\ref{lem:records}, let $\rho_{\min}\le\rho_i\le\rho_{\max}$ and let $(\Theta_{ij})_{i\ne j\in T}$ be nonnegative with $\Theta_{ij}\le\beta$ and $\sum_j\Theta_{ij}\le A_0$ for all $i$. Then, for every discovery order,
+\[
+ \E\Big[\sum_{(i,j)\in\mathcal R}\Theta_{ij}\,\Big|\,u\Big]\le\frac{\rho_{\max}}{\rho_{\min}}\,\beta\Big[\log\Big(1+\frac{A_0}\beta\Big)+1\Big].
+\]
+\end{lemma}
+
+\begin{proof}
+At level $y$ mark each $i$ independently with probability $p_i$; then $L_{ij}(y)$ is the probability that $i$ and $j$ are the last two marked vertices in the discovery order, so $\sum_{i,j}L_{ij}\le1$. Hence $\sum\Theta_{ij}\rho_jL_{ij}\le\rho_{\max}\beta$. Also $\sum_{i,j}\Theta_{ij}\rho_jL_{ij}=\sum_ip_i\prod_{k\text{ after }i}(1-p_k)\sum_{j\text{ after }i}\Theta_{ij}\rho_jp_j/(1-p_j)\le\rho_{\max}A_0/(e^{\rho_{\min}y}-1)$, since the first factors are probabilities that $i$ is the last marked vertex. With $e^{\rho_{\min}y_*}-1=A_0/\beta$,
+\[
+ \int_0^\infty\min\Big(\rho_{\max}\beta,\frac{\rho_{\max}A_0}{e^{\rho_{\min}y}-1}\Big)dy=\frac{\rho_{\max}}{\rho_{\min}}\Big[\beta\log\Big(1+\frac{A_0}\beta\Big)+A_0\log\Big(1+\frac\beta{A_0}\Big)\Big],
+\]
+and $A_0\log(1+\beta/A_0)\le\beta$.
+\end{proof}
+
+\subsection{Holding}
+
+\begin{lemma}[{Shmalo~\cite[Proposition~3 and identity~(3)]{Shm26}}]\label{lem:holding}
+Let $P$ be a loopless irreducible reversible chain with stationary law $\mu$ and let $c_0>0$. Suppose $\E_\mu C\ge c_0$ and $\E_xC>c_0/2$ for all $x$. If holding probabilities $\theta_x\in[0,1)$ are added, with stationary law $\pi'$, then $\E_{\pi'}C\ge c_0$, with equality only if $\theta\equiv0$ and $\E_\mu C=c_0$.
+\end{lemma}
+
+\begin{proof}
+Let $t_x=1/(1-\theta_x)\ge1$ be the mean sojourn per visit. Then $\pi'_x=\mu_xt_x/(\mu\cdot t)$. Put $M_{xy}=\mu_x\E_x\#\{k<C:X_k=y\}$ for the loopless chain. The event that a path $x_0,\dots,x_k$ has not covered $V$ is invariant under reversal, so reversibility gives $M_{xy}=M_{yx}$. Each visit before $C$ to $y$ lasts a geometric number of steps with mean $t_y$, including the visit at time $0$ by memorylessness; hence $\E_{\pi'}C=t^TMt/(\mu\cdot t)$. With $t=\one+s$, $s\ge0$, and $(M\one)_x=\mu_x\E_xC$,
+\[
+ t^TMt-c_0\,\mu\cdot t=(\E_\mu C-c_0)+\sum_xs_x\mu_x(2\E_xC-c_0)+s^TMs ,
+\]
+and $M\ge0$ entrywise.
+\end{proof}
+
+The equality statement is read off from the same identity.
+
+\begin{corollary}\label{cor:holding}
+There is $N_1$ such that for every connected simple graph on $n\ge N_1$ vertices, $\min_x\E_xC>\cK_n/2$. Consequently, for $n\ge N_1$, if $\E_\pi C(G)\ge\cK_n$ then $\E_\pi C(G,\theta)\ge\cK_n$ for all $\theta$, with equality only if $\theta\equiv0$ and $\E_\pi C(G)=\cK_n$.
+\end{corollary}
+
+\begin{proof}
+By Feige's theorem~\cite{Fei95},~\cite[Theorem~6.31]{AF}, $\min_x\E_xC\ge c_n$ with $c_n\sim n\log n$, uniformly over connected graphs on $n$ vertices, while $\cK_n/2\sim\frac12n\log n$. Apply Lemma~\ref{lem:holding} with $c_0=\cK_n$.
+\end{proof}
+
+\section{Sparse graphs}\label{sec:sparse}
+
+\begin{lemma}\label{lem:tangent-sparse}
+There is $n_0$ such that the following holds for $n\ge n_0$. Let $r_i\ge0$ with $\sum_ir_i=n$, $H=\{i:r_i>8\}$, $D_H=\sum_{i\in H}(r_i-1)$, let $E\subseteq V\setminus H$ with $e=|E|\le n/8$, $A=V\setminus(H\cup E)$, $m=|A|$, and $r'_i=\max(r_i,1/8)$. Then
+\[
+ nM\big((r'_i)_{i\in A}\big)\ \ge\ nH_n+\tfrac12D_H\log n-2e\log n-1 .
+\]
+\end{lemma}
+
+\begin{proof}
+Since $8|H|<\sum_Hr_i\le n$, $m\ge3n/4$ and $|H|\le D_H/7$. Let $a=m^{-1}\sum_Ar_i\le n/m\le4/3$ and $F_A(y)=\prod_A(1-e^{-r'_iy})$. Note $m(1-a)=D_H+\sum_E(r_i-1)\ge D_H-e$.
+
+Suppose $a\ge1/2$. Fix $Y$ with $e^{3y/8}\ge2(1+4y/3)$ and $e^{y/2}\ge2$ for $y\ge Y$. For $y\ge Y$ and $i\in A$ with $r_i\ge1/8$, concavity gives $f_y(r'_i)\le f_y(a)+f'_y(a)(r_i-a)$. If $r_i<1/8$, then $f_y(a)+f'_y(a)(r_i-a)\ge f_y(a)-af'_y(a)\ge-(1+ay)/(e^{ay}-1)\ge-2(1+ay)e^{-ay}\ge-e^{-y/8}\ge f_y(1/8)$. Summing over $A$, $F_A(y)\le(1-e^{-ay})^m$ for $y\ge Y$, while $F_A(y)\le(1-e^{-8Y})^m$ for $y<Y$. Hence $M\ge H_m/a-Ye^{-cn}$. Using $1/a\ge2-a$, $nH_m\ge nH_n-n(n-m)/m\ge nH_n-\frac43(D_H/7+e)$ and $H_m\ge\log n-1$,
+\[
+ nM\ge nH_m+\tfrac nmH_m(D_H-e)-1\ge nH_n+D_H\big(\log n-\tfrac32\big)-\tfrac43e(H_n+1)-1 .
+\]
+If $a<1/2$, the mean of $r'_i$ over $A$ is below $5/8$; by convexity $M\ge H_m\cdot m^{-1}\sum_A1/r'_i\ge\frac85H_m$, and $\frac85nH_m\ge nH_n+\frac12n\log n\ge nH_n+\frac12D_H\log n$ for large $n$, since $D_H\le n$.
+\end{proof}
+
+\begin{proposition}\label{prop:sparse}
+Let $G_n$ be connected simple graphs on $n$ vertices, for $n$ in an infinite set, with $\log d/\log n\to0$. Then $\E_\pi C(G_n)>\cK_n$ for all large $n$.
+\end{proposition}
+
+\begin{proof}
+Suppose not; passing to a subsequence, $\E_\pi C(G_n)\le\cK_n<nH_n-2$ for all $n$. Put $r'_i=\max(r_i,1/8)$ and let $Q$ be the walk with auxiliary loops making the degrees $d'_i=dr'_i$ (Lemma~\ref{lem:aux}). For $l\le3$ put $\Theta^{(l)}_{ij}=Q^l(i,j)/r'_j$ ($i\ne j$). A step of $Q$ from $k\ne j$ enters $j$ with probability $w_{kj}/d'_k\le8/d$, and for $i\ne j$ the walk must enter $j$ from another vertex at one of the steps $1,\dots,l$, so $Q^l(i,j)\le8l/d\le24/d$ and $\Theta^{(l)}_{ij}\le192/d$; the row sums of $\Theta^{(l)}$ are at most $8$.
+
+Let $H$ and $D_H$ be as in Lemma~\ref{lem:tangent-sparse}, let $E\subseteq V\setminus H$ with $|E|\le n/8$, let $A=V\setminus(H\cup E)$ and apply Lemma~\ref{lem:records} to $T=A$ with $b_i=n/r'_i$; then $\E\max B=nM((r'_i)_A)$, and $\E_\pi C\ge\E_\pi C_A$. By Lemma~\ref{lem:voltage}, $k_i\ge n/r_i-2\ge b_i-2$, so the endpoint term is at least $-2$. By Lemma~\ref{lem:aux} and the remark after it,
+\[
+ K_{ij}-b_i-b_j\ \ge\ n\Big[\frac{(Q_*^2)_{ii}}{r'_i}+\frac{(Q_*^2)_{jj}}{r'_j}\Big]-2n\sum_{l=1}^3\Theta^{(l)}_{ij},
+\]
+where the other diagonal terms, all nonnegative, were dropped. The priority rates $r'_i/n$ lie in $[1/(8n),8/n]$, so Lemma~\ref{lem:marks} gives $\E\sum_{\mathcal R}\Theta^{(l)}_{ij}\le C(1+\log d)/d$ for an absolute $C$. Therefore
+\begin{equation}\label{eq:sparse-main}
+ \E_\pi C\ \ge\ nM\big((r'_i)_A\big)-2+\frac n2\,\E\sum_{(i,j)\in\mathcal R}\Big[\frac{(Q_*^2)_{ii}}{r'_i}+\frac{(Q_*^2)_{jj}}{r'_j}\Big]-3CK(1+\log d).
+\end{equation}
+
+First take $E=\varnothing$ and drop the diagonal term. Lemma~\ref{lem:tangent-sparse} and the hypothesis give $\frac12D_H\log n\le3CK(1+\log d)+1$, so $D_H=o(K)$. Now let $E$ be the set of $i\notin H$ with $r_i\ge1/16$ having more than $d_i/2$ neighbours in $H$. The number of edges at $H$ is at most $d\sum_Hr_i\le\frac87dD_H$, and each $i\in E$ has more than $d/32$ of them, so $|E|\le37D_H=o(K)$. For $i\in A$, $(Q_*^2)_{ii}/r'_i\ge1/(256d)$: if $r_i<1/16$ the loop gives $Q(i,i)\ge1/2$ and $(Q_*^2)_{ii}\ge1/4$; otherwise at least $d_i/2$ neighbours $j$ lie outside $H$, have $d'_j\le8d$, and $d'_i\le2d_i$, so $(Q_*^2)_{ii}\ge\sum_{j\sim i,\,j\notin H}1/(d'_id'_j)\ge1/(32d)$, while $r'_i\le8$. Every extension costs $b_j\le8n$, so the expected number of extensions is at least $M((r'_i)_A)/8$ and $\E|\mathcal R|\ge M/8-1$. Lemma~\ref{lem:tangent-sparse} gives $M\ge H_n-(2|E|\log n+1)/n$. Inserting into~\eqref{eq:sparse-main},
+\[
+ \E_\pi C\ge nH_n-3-o(K\log n)+\frac K{256}\Big(\frac{\log n}{16}-2\Big)-3CK(1+\log d)>nH_n-2
+\]
+for large $n$, because $\log d=o(\log n)$. This contradicts~\eqref{eq:baseline}.
+\end{proof}
+
+For regular graphs the same identity gives an explicit bound at every order.
+
+\begin{proposition}\label{prop:regular}
+Every connected $d$-regular simple graph on $n\ge3$ vertices satisfies
+\[
+ \E_\pi C(G)-\cK_n\ \ge\ H_n+2+\frac nd\big(H_n-1-3H_d\big).
+\]
+In particular $\E_\pi C(G)>\cK_n$ whenever $H_n\ge1+3H_d$.
+\end{proposition}
+
+\begin{proof}
+Apply Lemma~\ref{lem:records} with $T=V$ and $b_i=n$, so $\E\max B=nH_n$. By Lemma~\ref{lem:voltage}, $k_i\ge n(1-1/n)^2$, so the endpoint term is at least $-2+1/n$. Lemma~\ref{lem:aux} with $d'=d$ and $z=e_i-e_j$, using $(P^2)_{ii}=1/d$ and $(P^l)_{ii}\ge0$, gives $\frac12(K_{ij}-2n)\ge n/d-n\sum_{l=1}^3P^l(i,j)$. The entries of $P^l$ are at most $1/d$ and its rows sum to one. With equal rates the probability in Lemma~\ref{lem:records} that $(u_k,u_l)\in\mathcal R$ equals $\int_0^\infty e^{-2y}(1-e^{-y})^{a-2}dy=1/(a(a-1))$ with $a=m-k+1$; hence $\E|\mathcal R|=H_n-1$ and, for each $l$,
+\[
+ \E\sum_{\mathcal R}P^l(i,j)\le\sum_{a=2}^n\frac{\min(1,(a-1)/d)}{a(a-1)}=\frac{H_d}d-\frac1n .
+\]
+Collecting terms, $\E_\pi C\ge nH_n+1+1/n+(n/d)(H_n-1-3H_d)$, and $nH_n+1+1/n-\cK_n=H_n+2$.
+\end{proof}
+
+\section{Covering a set of targets}\label{sec:expansion}
+
+This section concerns an arbitrary irreducible reversible loopless chain $P$ on $V$, $|V|=n\ge3$, with stationary law $\pi$. Put $r_i=n\pi_i$, $h_i=\sqrt{r_i}$, $\mathbf a=h/\sqrt n$ (a unit vector), $\Pi=\mathbf a\mathbf a^T$, $P_*=\operatorname{diag}(\sqrt\pi)P\operatorname{diag}(\sqrt\pi)^{-1}$ and
+\[
+ L=\tfrac{n-1}n(I-P_*),\quad B=L+\Pi,\quad D=B-I,\quad R(l)=(B-l)^{-1}-\tfrac1{1-l}I,\quad R=R(0),
+\]
+\[
+ g_i=(DB^{-1}D)_{ii},\qquad\tau=\max(1,\|B^{-1}\|).
+\]
+Explicitly $D_{ii}=(r_i-1)/n$ and $D_{ij}=h_ih_j/n-\frac{n-1}n(P_*)_{ij}$ for $i\ne j$. The eigenvalues of $B$ are $1$ on $\mathbf a$ and $\frac{n-1}n(1-\lambda)$ on $\mathbf a^\perp$, where $\lambda$ runs over the other eigenvalues of $P$; thus $\|B\|\le2$, all eigenvalues of $L$ on $\mathbf a^\perp$ are at least $1/\tau$, and $1/\tau\ge\frac{n-1}{2n}(1-\lambda_2)$.
+
+\begin{lemma}\label{lem:resolvent}
+\begin{enumerate}
+\item $R(l)\mathbf a=0$ and $R(l)=(1-l)^{-2}\big[-D+D(B-l)^{-1}D\big]$; in particular $R=-D+DB^{-1}D$ and $R_{ii}=g_i-(r_i-1)/n$.
+\item $\frac12\|De_i\|^2\le g_i\le\tau\|De_i\|^2$.
+\item For $|l|\le1/(8\tau)$, $b\ge0$ and all $i,j$: $|\partial_l^bR(l)_{ij}|\le3\,b!\,(16\tau)^b\big(|D_{ij}|+\sqrt{g_ig_j}\big)$.
+\item $R_{ii}=\frac n{n-1}J_{ii}+\frac{1-(n+1)\pi_i}{n-1}$ with $J$ as in Lemma~\ref{lem:endpoint}, and $\Tr R=\Tr(DB^{-1}D)\ge\frac12\|D\|_F^2$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) $B\mathbf a=\mathbf a$ gives $R(l)\mathbf a=0$. With $\mu=1-l$, $(\mu+D)^{-1}=\mu^{-1}-\mu^{-2}D+\mu^{-2}D(\mu+D)^{-1}D$ because $D$ commutes with $(\mu+D)^{-1}$. (2) follows from $\|B\|\le2$ and $\|B^{-1}\|\le\tau$. (3) For $|l|\le1/(4\tau)$ the matrix $B^{1/2}(B-l)^{-1}B^{1/2}$ has eigenvalues $\beta/(\beta-l)$ with $\beta\ge1/\tau$, of modulus at most $4/3$, so $|[D(B-l)^{-1}D]_{ij}|\le\frac43\|B^{-1/2}De_i\|\|B^{-1/2}De_j\|=\frac43\sqrt{g_ig_j}$, while $|1-l|^{-2}\le16/9$. This gives $|R(l)_{ij}|\le3(|D_{ij}|+\sqrt{g_ig_j})$ on $|l|\le1/(4\tau)$, and Cauchy's estimate on circles of radius $1/(16\tau)$ centred in $|l|\le1/(8\tau)$ gives the derivatives. (4) $B=\frac{n-1}n\mathcal A+\frac1n\Pi$ with $\mathcal A$ as in Lemma~\ref{lem:endpoint}; since $\mathcal A\Pi=\Pi$, $B^{-1}=\frac n{n-1}(I-\Pi+X+J)+\Pi$, and $X_{ii}=-\pi_i$. Finally $\Tr D=\sum_i(r_i-1)/n=0$ and $DB^{-1}D\succeq\frac12D^2$.
+\end{proof}
+
+\subsection{The survival transform}
+Let $Y$ be the continuous-time chain that jumps according to $P$ at rate $(n-1)/n$, started from $\pi$, and measure time in units of $n$: $y=s/n$. For $A\subseteq V$ let $S_A(y)$ be the probability that $Y$ does not visit $A$ during $[0,ny]$ (time $0$ included), and for $G\subseteq V$ let $\mathrm{Cov}_G(y)$ be the probability that every vertex of $G$ is visited during $[0,ny]$. Since the jump times are independent of the jump chain and have mean $n/(n-1)$,
+\begin{equation}\label{eq:physical}
+ \E_\pi C_G=(n-1)\int_0^\infty\big(1-\mathrm{Cov}_G(y)\big)\,dy,\qquad \mathrm{Cov}_G=\sum_{A\subseteq G}(-1)^{|A|}S_A .
+\end{equation}
+
+\begin{lemma}\label{lem:transform}
+Let $\varnothing\ne A\ne V$, $C=V\setminus A$, and let $0\le\mu_1\le\mu_2\le\dots$ be the eigenvalues of $L_{CC}$ with orthonormal eigenvectors $\varphi_k$. Then
+\begin{enumerate}
+\item $S_A(y)=\sum_kc_ke^{-n\mu_ky}$ with $c_k=\langle\mathbf a_C,\varphi_k\rangle^2\ge0$, $\sum_kc_k\le1$, $c_1>0$, and $\mu_2\ge1/\tau$;
+\item for real $z>0$, $\int_0^\infty e^{-zy}S_A(y)\,dy=\big(z+q_A(-z/n)\big)^{-1}$, where $q_A(l)=h_A^T[\Gamma(l)_{AA}]^{-1}h_A$ and $\Gamma(l)=(1-l)^{-1}(I-\Pi)+R(l)$;
+\item consequently $\sum_kc_k/(z+n\mu_k)=(z+q_A(-z/n))^{-1}$ as meromorphic functions on $|z|<n/(8\tau)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(1) In symmetric coordinates the killed semigroup is $e^{-nyL_{CC}}$ and $S_A(y)=\mathbf a_C^Te^{-nyL_{CC}}\mathbf a_C$. The Perron vector of $L_{CC}$ for $\mu_1$ can be taken nonnegative, and $\mathbf a_C>0$, so $c_1>0$. By Cauchy interlacing $\mu_2(L_{CC})\ge\mu_2(L)\ge1/\tau$. (2) Let $s=z/n$. The function $u(x)=\E_x e^{-sT_A}$ (continuous time, original units) has symmetric form $\tilde u=\operatorname{diag}(\sqrt\pi)u$ with $(L+s)\tilde u=0$ on $C$ and $\tilde u=\mathbf a$ on $A$. With the charge $c=(L+s)\tilde u$, supported on $A$, $\tilde u=(L+s)^{-1}c$ and $\E_\pi e^{-sT_A}=\mathbf a^T\tilde u=s^{-1}\mathbf a^Tc=s^{-1}\mathbf a_A^T[(L+s)^{-1}_{AA}]^{-1}\mathbf a_A$. Now $(L+s)^{-1}=\Pi/s+\Gamma(-s)$, and $\Gamma(-s)$ is positive semidefinite with kernel spanned by $\mathbf a$, so $\Gamma(-s)_{AA}\succ0$ because $\mathbf a$ has full support. The Sherman--Morrison formula gives $\E_\pi e^{-sT_A}=q/(z+q)$ with $q=q_A(-s)$, and the transform of $S_A$ is $(1-q/(z+q))/z$. (3) Both sides are meromorphic on the disc, since the entries of $\Gamma(-z/n)_{AA}$ are analytic there and its determinant is positive for real $z>0$; they agree on $(0,n/(8\tau))$.
+\end{proof}
+
+\subsection{The expansion}
+For $G\subseteq V$ and $y>0$ put
+\[
+ p_i=e^{-r_iy},\quad w_i=\frac{p_i}{1-p_i},\quad F_G(y)=\prod_{i\in G}(1-p_i),\quad M_G=\int_0^\infty(1-F_G)\,dy=M\big((r_i)_{i\in G}\big),
+\]
+\[
+ q_G=\frac1n\sum_{i\in G}g_i,\qquad \sigma_G=\max_{i\in G}\sum_{j\in G}|D_{ij}| .
+\]
+
+\begin{proposition}\label{prop:expansion}
+For every $\delta\in(0,1)$ there are constants $A_\delta,C_\delta$ such that the following holds. Consider a sequence of chains as above, $n\to\infty$, with target sets $G\subseteq V$ and parameters $\kappa\in[0,1/4]$, $\varrho\ge1$ such that
+\begin{enumerate}
+\item[(a)] $1-\kappa\le r_i\le\varrho$ for $i\in G$, and at least $n/4$ vertices $i\in G$ have $r_i\le1+\kappa$;
+\item[(b)] $u:=\max\{1/n,\ \tau/n,\ \max_{i\ne j\in G}|D_{ij}|,\ \max_{i\in G}g_i\}\le n^{-\delta}$;
+\item[(c)] $\Lambda:=(2+\log n)\,\varrho\,n^{\kappa}(1+\sigma_G)=n^{o(1)}$.
+\end{enumerate}
+Then for all large $n$
+\begin{equation}\label{eq:expansion}
+ \E_\pi C_G=(n-1)\Big(M_G-\frac1n\Big)+(n-1)\int_0^\infty yF_G\Big[\sum_{i\in G}r_iR_{ii}w_i-\sum_{i\ne j\in G}h_ih_jR_{ij}w_iw_j\Big]dy+\mathrm{Err},
+\end{equation}
+with $|\mathrm{Err}|\le C_\delta\Lambda^{A_\delta}\big[u(1+nq_G)+n^{-2}\big]$.
+\end{proposition}
+
+The hypotheses concern only the target set $G$, except for the global quantity $\tau$. The proof occupies the rest of this subsection. Constants $C$ and exponents $A$ may change from line to line and depend only on $\delta$ and on the fixed Taylor order $J$ chosen below. Let $m(y)=\sum_{i\in G}p_i$, let $y_0$ be the solution of $m(y_0)=4\log n$, and $y_1=40\log n$. Write $\mathcal I=[y_0,y_1]$ and $\omega(y)=\max_{i\in G}w_i$.
+
+\emph{Step 1: the central interval.} By (a), $m(y)\ge\frac n4e^{-(1+\kappa)y}$, so $y_0\ge\frac{\log(n/(16\log n))}{1+\kappa}$ and, for $y\ge y_0$,
+\begin{equation}\label{eq:omega}
+ \omega(y)\le2e^{-(1-\kappa)y}\le C\Lambda^2/n,\qquad \sum_{i\in G}w_i\le2m(y)\le8\log n ,
+\end{equation}
+and $m(y_1)\le n\cdot n^{-20}$, so $y_0<y_1$. Also, since $F_G\le e^{-m(y)}$ and $m(y)\ge\frac n4e^{-(1+\kappa)y}$, the substitution $x=\frac n4e^{-(1+\kappa)y}$ gives
+\begin{equation}\label{eq:intFomega}
+ \int_{\mathcal I}F_G\,\omega\,dy\le C\Lambda^2/n .
+\end{equation}
+
+\emph{Step 2: one target set.} Let $A\subseteq G$ with $k=|A|\le k_*:=\lceil100\log n\rceil+1$, and $t_A=\sum_{i\in A}r_i\le\varrho k_*$. For complex $\xi,z$ define the $A\times A$ matrix
+\[
+ G_A(\xi,z)=\frac{I-\xi h_Ah_A^T}{1+\xi z}+\xi\,N(\xi z)_{AA},\qquad N(w):=nR(-w),
+\]
+and $\Phi_A(\xi,z)=h_A^TG_A(\xi,z)^{-1}h_A$. At $\xi=1/n$, $G_A(1/n,z)=\Gamma(-z/n)_{AA}$ and $\Phi_A(1/n,z)=q_A(-z/n)$. Fix $y\in\mathcal I$, let $r_0=1/(1+y)$ and let $\mathcal D$ be the closed disc $|z+t_A|\le r_0$. By Lemma~\ref{lem:resolvent}(3) the entries of $N(w)_{AA}$ are at most $6n u(1+\varrho)$ for $|w|\le1/(8\tau)$. Put
+\[
+ \rho_\xi=\big[C_0k_*^2\varrho^2(1+y_1)\,nu\big]^{-1}
+\]
+with an absolute $C_0$. For $|\xi|\le\rho_\xi$ and $z\in\mathcal D$ we have $|\xi z|\le1/(8\tau)$ (as $\tau\le nu$) and $\|G_A-I\|\le|\xi|(2t_A+2|z|+6k_*nu(1+\varrho))\le1/(8\varrho k_*(1+y_1))$ for suitable $C_0$; hence $G_A$ is invertible and $|\Phi_A-t_A|\le2\|G_A-I\|t_A\le r_0/4$. By Rouch\'e's theorem $z+\Phi_A(\xi,z)$ has exactly one zero in the interior of $\mathcal D$, for each such $\xi$. Define
+\[
+ f_A(\xi)=\frac1{2\pi i}\oint_{\partial\mathcal D}\frac{e^{zy}\,dz}{z+\Phi_A(\xi,z)} ,
+\]
+analytic in $|\xi|<\rho_\xi$ with $|f_A(\xi)|\le2e\,e^{-t_Ay}$, because $|z+\Phi_A|\ge3r_0/4$ on $\partial\mathcal D$ and $|e^{zy}|\le e^{1-t_Ay}$ there.
+
+At $\xi=1/n$ (note $1/n<\rho_\xi$ by (b),(c)), Lemma~\ref{lem:transform}(3) shows that the unique zero of $z+q_A(-z/n)$ in $\mathcal D$ is a pole of $\sum c_k/(z+n\mu_k)$; since $n\mu_k\ge n/\tau\ge1/u>t_A+1$ for $k\ge2$, the pole is $-n\mu_1$, and the residue theorem gives
+\begin{equation}\label{eq:killed}
+ |S_A(y)-f_A(1/n)|\le\sum_{k\ge2}c_ke^{-n\mu_ky}\le e^{-ny/\tau}\le e^{-n^\delta y}.
+\end{equation}
+Moreover $|n\mu_1-t_A|<r_0$. With $\varepsilon:=1/(n\rho_\xi)\le C\Lambda^4u\le n^{-\delta/2}$ (for large $n$), Cauchy's estimate gives for every $J\ge1$
+\begin{equation}\label{eq:taylor}
+ \Big|f_A(1/n)-\sum_{j=0}^J\frac{f_A^{(j)}(0)}{j!\,n^j}\Big|\le4e\,\varepsilon^{J+1}e^{-t_Ay}.
+\end{equation}
+
+\emph{Step 3: the Taylor coefficients.} Write $N(w)=\sum_{b\ge0}w^bN_b$ with $N_b=(-1)^bn\,R^{(b)}(0)/b!$, $E=(1+\xi z)N(\xi z)_{AA}$, $\mathcal M=I-\xi h_Ah_A^T$ and $t=t_A$. Then $\mathcal M^{-1}=I+\xi h_Ah_A^T/(1-\xi t)$, $G_A^{-1}=(1+\xi z)(\mathcal M+\xi E)^{-1}$, and a Neumann expansion gives
+\[
+ z+\Phi_A=\frac{(z+t)+\Psi}{1-\xi t},\qquad \Psi=\frac{1+\xi z}{1-\xi t}\sum_{s\ge1}(-\xi)^s\,h_A^TE(\mathcal M^{-1}E)^{s-1}h_A ,
+\]
+so that $(z+\Phi_A)^{-1}=(1-\xi t)\sum_{v\ge0}(-\Psi)^v(z+t)^{-v-1}$. Expanding $\mathcal M^{-1}$ and $E$ splits every product into \emph{chain sums}
+\[
+ \sigma_A(b_1,\dots,b_s)=h_A^TN_{b_1,AA}\cdots N_{b_s,AA}h_A=\sum_{i_0,\dots,i_s\in A}h_{i_0}(N_{b_1})_{i_0i_1}\cdots(N_{b_s})_{i_{s-1}i_s}h_{i_s}.
+\]
+Assign weight $1+b$ to each factor $N_b$ and weight $1$ to each factor $t$ or $z$; every such factor is accompanied by at least that power of $\xi$. The residue of $e^{zy}z^p(z+t)^{-v-1}$ at $-t$ is $e^{-ty}$ times a polynomial in $y,t$ of degree at most $v$ in $y$ and at most $p$ in $t$. Consequently
+\begin{equation}\label{eq:coeffs}
+ \frac{f_A^{(j)}(0)}{j!}=e^{-t_Ay}\,\mathcal P_j(A),\qquad \mathcal P_0=1,\quad \mathcal P_1(A)=-t_A+y\,\sigma_A(0)=-t_A+ny\,h_A^TR_{AA}h_A,
+\end{equation}
+and for $j\ge2$, $\mathcal P_j(A)$ is a linear combination, with at most $C_j$ terms and coefficients bounded by $C_j$, of products $y^{e}t_A^{e'}\prod_{q=1}^{c}\sigma_A(\vec b_q)$ with $c\ge1$, $e\le j$, and total weight $e'+\sum_q\sum_{b\in\vec b_q}(1+b)\le j$. Indeed, if all $N_b$ vanish then $\Psi=0$ and $f_A(\xi)=(1-\xi t)e^{-ty}$ exactly, so every term of order $j\ge2$ contains a chain sum; the first-order term is read off from $\Psi=-\xi h_A^TN_{0,AA}h_A+O(\xi^2)$. By Lemma~\ref{lem:resolvent}(3), $n^{-1-b}|(N_b)_{ij}|\le3(16\tau/n)^b(|D_{ij}|+\sqrt{g_ig_j})\le C^{b}u^{b}(|D_{ij}|+\sqrt{g_ig_j})$, which is at most $C^b(1+\varrho)u^{1+b}$ for $i,j\in G$. In particular
+\begin{equation}\label{eq:Pbound}
+ n^{-j}|\mathcal P_j(A)|\le C_j(1+y)^j(\Lambda|A|)^{3j}\qquad(A\subseteq G).
+\end{equation}
+
+\emph{Step 4: signed sums.} For $U\subseteq G$, $\sum_{A\subseteq G,\,A\supseteq U}(-1)^{|A|}e^{-t_Ay}=F_G\prod_{i\in U}(-w_i)$. Expanding $t_A$ and the chain sums as sums over indices in $A$, the signed sum of $e^{-t_Ay}\mathcal P_j(A)$ over all $A\subseteq G$ is $F_G$ times a sum, over index tuples in $G$, of products of entries of the $N_b$, factors $h_i,r_i$, and $\prod_{i\in U}(-w_i)$ with $U$ the set of distinct indices of the tuple. For $j=0$ this gives $F_G$. For $j=1$, using $\sum_{A}(-1)^{|A|}t_Ae^{-t_Ay}=-F_G'$, it gives $F_G'+nyF_G\big[-\sum_Gr_iR_{ii}w_i+\sum_{i\ne j\in G}h_ih_jR_{ij}w_iw_j\big]$. For $j\ge2$ we bound the absolute value. Group the tuples according to which positions carry equal indices. In each term choose one factor $N_b$ (there is one, by Step~3) and call it marked; bound every other $N_{b'}$ entry together with its power of $\xi=1/n$ by $C(1+\varrho)u^{1+b'}\le C\Lambda u$, every remaining factor $t$ or $z$ together with its $1/n$ by $\Lambda/n\le\Lambda u$, and every factor $h_i,r_i$ by $\varrho$. Each distinct index not belonging to the marked entry is then summed freely against $w_i$, which costs $\sum_Gw_i\le8\log n$ by~\eqref{eq:omega}. The marked entry, with its $n^{-1-b}$, is summed against $w_iw_{i'}$ over $i\ne i'$ or against $w_i$ over $i=i'$; by Lemma~\ref{lem:resolvent}(3), Cauchy--Schwarz and~\eqref{eq:omega},
+\[
+ \sum_{i\ne i'\in G}(|D_{ii'}|+\sqrt{g_ig_{i'}})w_iw_{i'}\le\omega^2|G|(\sigma_G+nq_G),\qquad \sum_{i\in G}(|D_{ii}|+g_i)w_i\le\omega\big(\varrho+1+nq_G\big),
+\]
+and $\omega|G|\le C\Lambda^2$. Hence, for $2\le j\le J$ and $y\in\mathcal I$,
+\begin{equation}\label{eq:signed}
+ \Big|\sum_{A\subseteq G}(-1)^{|A|}e^{-t_Ay}\frac{\mathcal P_j(A)}{n^j}\Big|\le C_J\Lambda^{A}F_G\,\omega\,u\,(1+nq_G).
+\end{equation}
+
+\emph{Step 5: truncation.} By the Bonferroni inequalities, $|\mathrm{Cov}_G-\sum_{|A|\le k_*-1}(-1)^{|A|}S_A|\le\sum_{|A|=k_*}S_A$. By~\eqref{eq:killed} and $|f_A|\le2ee^{-t_Ay}$, and since $\sum_{|A|=k}e^{-t_Ay}\le m(y)^k/k!$,
+\[
+ \sum_{|A|=k_*}S_A\le2e\Big(\frac{4e\log n}{k_*}\Big)^{k_*}+n^{k_*}e^{-n^\delta y_0}\le n^{-100}.
+\]
+For $|A|<k_*$ replace $S_A$ by the Taylor polynomial; by~\eqref{eq:killed},~\eqref{eq:taylor} and $\sum_{A\subseteq G}e^{-t_Ay}\le e^{m(y)}\le n^4$ the total error is at most $4e\varepsilon^{J+1}n^4+n^{-100}\le n^{-4}$ once $J=J(\delta)$ satisfies $(J+1)\delta/2\ge9$. By~\eqref{eq:Pbound}, adding the terms with $|A|\ge k_*$ to the polynomial sums costs at most $\sum_{k\ge k_*}(4e\log n/k)^kC_J(1+y_1)^J(\Lambda k)^{3J}\le n^{-100}$, because $\Lambda=n^{o(1)}$. Together with Step~4, for $y\in\mathcal I$,
+\begin{equation}\label{eq:cov}
+ \mathrm{Cov}_G=F_G+\frac{F_G'}n-yF_G\Big[\sum_Gr_iR_{ii}w_i-\sum_{i\ne j\in G}h_ih_jR_{ij}w_iw_j\Big]+O\big(\Lambda^{A}F_G\,\omega\,u(1+nq_G)+n^{-4}\big).
+\end{equation}
+
+\emph{Step 6: integration.} Denote by $\mathcal E(y)$ the right side of~\eqref{eq:cov} without its error term. Then $(n-1)\int_0^\infty(1-\mathcal E)\,dy$ equals the main part of~\eqref{eq:expansion}, because $\int_0^\infty F_G'=1$. On $\mathcal I$ the error integrates to $C\Lambda^Au(1+nq_G)+Cn^{-2}$ by~\eqref{eq:intFomega}. On $[0,y_0]$, $\mathrm{Cov}_G(y)\le\mathrm{Cov}_G(y_0)$ by monotonicity, and $F_G(y_0)\le e^{-m(y_0)}=n^{-4}$; since $F_Gw_i\le ep_ie^{-m(y)}$, $F_Gw_iw_j\le e^2p_ip_je^{-m(y)}$, $|R_{ij}|\le3u$ for $i\ne j\in G$, $\sum_G|R_{ii}|\le\varrho+nq_G$ and $m^ke^{-m}\le C_k(\log n)^kn^{-4}$ for $m\ge4\log n$, both $\mathrm{Cov}_G$ and $|\mathcal E|$ are at most $C\Lambda^An^{-3}$ on $[0,y_0]$, contributing $O(\Lambda^An^{-2})$. On $[y_1,\infty)$, $1-\mathrm{Cov}_G\le\sum_{i\in G}S_{\{i\}}(y)\le\sum_{i\in G}e^{-n\mu_1^{(i)}y}$ by Lemma~\ref{lem:transform}(1), and Step~2 at $y=y_1$ shows $n\mu_1^{(i)}\ge r_i-1/(1+y_1)\ge1/4$; so $\int_{y_1}^\infty(1-\mathrm{Cov}_G)\le4nn^{-10}$. The terms of $1-\mathcal E$ are bounded on $[y_1,\infty)$ by $C\varrho n(1+y)(1+nq_G)e^{-y/2}$ and integrate to $O(n^{-15})$. This proves Proposition~\ref{prop:expansion}.
+
+\subsection{One extra target and two extra targets}
+The next two statements allow a few targets $i$ with $g_i$ of order one.
+
+\begin{proposition}\label{prop:pinned}
+Consider chains and sets $G$ satisfying~(a) and~(c) of Proposition~\ref{prop:expansion}, and in addition
+\[
+ u\le n^{-1/100},\qquad \Lambda_1:=\max\{\Lambda,\ \tau n^{-1/2},\ nq_Gn^{-1/2}\}=n^{o(1)} .
+\]
+Let $i\in V\setminus G$ with $1-\kappa\le r_i\le\varrho$, $g_i\le1/100$, $\max_{k\in G}|D_{ik}|\le n^{-1/100}$ and $\sum_{k\in G}|D_{ik}|\le\Lambda$. Put $a_i=r_i/(1+R_{ii})$ and let $J_i(y)$ be the probability that $Y$ visits every vertex of $G$ but not $i$ during $[0,ny]$. Then, with $y_0,y_1$ defined from $G$ as in the proof of Proposition~\ref{prop:expansion}, for all large $n$ and $y\in[y_0,y_1]$,
+\[
+ \big|J_i(y)-e^{-a_iy}F_G(y)\big|\le C\Lambda_1^{A}e^{-a_iy}\big[n^{-1/4}F_G(y)+n^{-7}\big],
+\]
+with absolute constants $A,C$.
+\end{proposition}
+
+\begin{proof}
+We follow the proof of Proposition~\ref{prop:expansion} and record the changes. Since $\Lambda_1\ge\Lambda$, all bounds of that proof hold with $\Lambda_1$ in place of $\Lambda$, and in this proof we write $\Lambda$ for $\Lambda_1$; thus $\tau\le n^{1/2}\Lambda$ and $nq_G\le n^{1/2}\Lambda$. By inclusion--exclusion on the event that $i$ is not visited, $J_i=\sum_{A\subseteq G}(-1)^{|A|}S_{A\cup\{i\}}$, and the Bonferroni inequalities hold for its partial sums. Fix $A\subseteq G$ with $|A|\le k_*$, put $A'=A\cup\{i\}$, $\Delta=I+R_{ii}e_ie_i^T$ (an $A'\times A'$ matrix; note $1+R_{ii}\ge1-\varrho/n$), and
+\[
+ \tilde G(\xi,z)=\frac{I-\xi h_{A'}h_{A'}^T}{1+\xi z}+R_{ii}e_ie_i^T+\xi\,\tilde E(\xi z),\qquad \tilde E(w)=N(w)_{A'A'}-nR_{ii}e_ie_i^T .
+\]
+At $\xi=1/n$ this is $\Gamma(-z/n)_{A'A'}$, and $\tilde G(0,z)=\Delta$, so $h_{A'}^T\tilde G(0,z)^{-1}h_{A'}=t_A+a_i$. Let $\mathcal D'$ be the disc $|z+t_A+a_i|\le r_0$, $r_0=1/(1+y)$, and $\rho=n^{-1+1/400}$. For $|\xi|\le\rho$ and $z\in\mathcal D'$ we have $|\xi z|\le n^{-1+1/400}\varrho(k_*+2)\le1/(8\tau)$ for large $n$, because $\tau\le n^{1/2}\Lambda$ and $\Lambda=n^{o(1)}$. By Lemma~\ref{lem:resolvent}(3) the entries of $\xi\tilde E$ satisfy: for $j,k\in A$, $|\xi\tilde E_{jk}|\le3n^{1/400}(1+\varrho)u\le6\varrho n^{-3/400}$; for $k\in A$, $|\xi\tilde E_{ik}|\le3n^{1/400}(n^{-1/100}+\sqrt{g_iu})\le6n^{-1/400}$; and $|\xi\tilde E_{ii}|=n|\xi|\,|R(-\xi z)_{ii}-R_{ii}|\le n^{1/400}|\xi z|\cdot48\tau(\varrho/n+g_i)\le n^{-1/3}$. Hence $\|\tilde G-\Delta\|\le C\varrho k_*n^{-1/400}$, $\|\Delta^{-1}\|\le2$, and $|h_{A'}^T\tilde G^{-1}h_{A'}-t_A-a_i|\le C\varrho^2k_*^2n^{-1/400}\le r_0/4$ for large $n$. Rouch\'e's theorem, the identification of the unique zero at $\xi=1/n$ with $-n\mu_1$ (now $n\mu_k\ge n/\tau\ge n^{1/2}/\Lambda$ for $k\ge2$), the residue theorem and Cauchy's estimate go through verbatim, with $|f_{A'}|\le2e\,e^{-(t_A+a_i)y}$ and $\varepsilon=1/(n\rho)=n^{-1/400}$. We take $J=6000$, so that $n^4\varepsilon^{J+1}\le n^{-11}$.
+
+For the coefficients, write $\tilde G=\Delta+\xi\mathcal X$ with $\mathcal X=-(zI+h_{A'}h_{A'}^T)/(1+\xi z)+\tilde E(\xi z)$ and $\tilde E(w)=\sum_bw^b\tilde E_b$, where $\tilde E_0$ is $N_{0}$ with its $(i,i)$ entry replaced by $0$ and $\tilde E_b=N_b$ for $b\ge1$. Then $h^T\tilde G^{-1}h=\sum_{s\ge0}(-\xi)^sh^T\Delta^{-1}(\mathcal X\Delta^{-1})^sh$, and $\Delta^{-k}=I+c_ke_ie_i^T$ with $|c_k|\le2^k$. As in Step~3, the coefficient of $\xi^j$ in $f_{A'}$ is $e^{-(t_A+a_i)y}$ times a linear combination, with at most $C_j$ terms and coefficients bounded by $C_j$, of products of powers of $y$, of $t_A$, $r_i$, $a_i$, of the numbers $c_k$, and of chain sums $h^T\Delta^{-k_0}\tilde E_{b_1}\Delta^{-k_1}\cdots\tilde E_{b_s}\Delta^{-k_s}h$; every factor $\tilde E_b$ carries $\xi^{1+b}$, and terms of order $j\ge1$ without a chain sum carry a factor $\xi^j$ from $\mathcal X$. Taking the signed sum over $A\subseteq G$ as in Step~4, the factor $e^{-a_iy}$ is common, the order-zero term gives $e^{-a_iy}F_G$, and indices equal to $i$ are not summed. For terms of order $j\ge1$ mark one entry of some $\tilde E_b$ if there is one. With its factor $n^{-1-b}$: a marked entry with both indices in $G$ costs at most $C\omega^2|G|(\sigma_G+nq_G)+C\omega(\varrho+1+nq_G)\le C\Lambda^4n^{-1}(1+nq_G)\le C\Lambda^5n^{-1/2}$; a marked entry between $i$ and $G$ costs at most $C\sum_{k\in G}(|D_{ik}|+\sqrt{g_ig_k})w_k\le C\omega(\Lambda+\sqrt{|G|\,nq_G})\le C\Lambda^3n^{-1/4}$; a marked $(i,i)$ entry has $b\ge1$ and costs at most $3\cdot16\tau n^{-1}(\varrho/n+g_i)\le C\Lambda n^{-1/2}$. Terms without a chain sum carry $n^{-j}\le n^{-1}$. All other entries, with their powers of $1/n$, are bounded by $C\Lambda$, and free summations cost $8\log n\le\Lambda$ each. Hence every signed coefficient of order $1\le j\le J$ is at most $C\Lambda^Ae^{-a_iy}F_Gn^{-1/4}$. The truncation errors of Step~5, now carrying the factor $e^{-a_iy}$ from $|f_{A'}|\le2e\,e^{-(t_A+a_i)y}$, and the killed modes, bounded by $n^{k_*}e^{-n^{1/2}y/\Lambda}\le e^{-a_iy}n^{-100}$, sum to at most $e^{-a_iy}n^{-7}$.
+\end{proof}
+
+\begin{lemma}\label{lem:twosite}
+Let $i\ne j$, $A=\{i,j\}$, and suppose $r_i+r_j\le2\varrho$, $g_i,g_j\le1$ and $48\varrho\tau\le n$. Then for all $y\ge0$
+\[
+ S_A(y)\le\exp\Big(-\frac{(r_i+r_j)\,y}{1+g_i+g_j+|D_{ij}|+C\varrho\tau/n}\Big)
+\]
+with an absolute constant $C$.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:transform}(1), $S_A(y)\le e^{-n\mu_1y}$, and testing $L_{CC}$ with $\mathbf a_C$ gives $\mu_1\le\mathbf a_A^TL\mathbf a_A/|\mathbf a_C|^2\le3(r_i+r_j)/n\le6\varrho/n\le1/(8\tau)$. By Lemma~\ref{lem:transform}(3) the point $z=-n\mu_1$ is a zero of $z+q_A(-z/n)$, that is $n\mu_1=q_A(\mu_1)$. For real $0\le l<1/\tau$, $\Gamma(l)$ is positive semidefinite with kernel spanned by $\mathbf a$, so $\Gamma(l)_{AA}\succ0$ and $q_A(l)\ge(r_i+r_j)/\lambda_{\max}(\Gamma(l)_{AA})$. Now $\lambda_{\max}((I-\Pi)_{AA})\le1$, $(1-l)^{-1}\le1+12\varrho/n$, $\lambda_{\max}((DB^{-1}D)_{AA})\le g_i+g_j$, $\|D_{AA}\|\le\varrho/n+|D_{ij}|$, and by Lemma~\ref{lem:resolvent}(3), $\|R(l)_{AA}-R(0)_{AA}\|\le2l\cdot48\tau\max_{a,b\in A}(|D_{ab}|+\sqrt{g_ag_b})\le C\varrho\tau/n$, since $|D_{ab}|\le\|D\|\le1$, $g_a\le1$ and $l\le6\varrho/n$. Collecting terms, $\lambda_{\max}(\Gamma(\mu_1)_{AA})\le1+g_i+g_j+|D_{ij}|+C\varrho\tau/n$.
+\end{proof}
+
+\section{Intermediate degrees}\label{sec:middle}
+
+\begin{proposition}\label{prop:middle}
+Let $G_n$ be connected simple graphs on $n$ vertices, for $n$ in an infinite set, with $\log d/\log n\to\theta\in(0,1)$. Then $\E_\pi C(G_n)>\cK_n$ for all large $n$.
+\end{proposition}
+
+Suppose not. Passing to a subsequence we may assume $\E_\pi C\le\cK_n<nH_n-2$ for all $n$ in the sequence, and $n^{\gamma}\le d\le n^{1-\gamma}$ for a fixed $\gamma>0$; in particular $K=n/d\to\infty$ and $K\ell=o(n)$. All $o(\cdot)$ refer to $n\to\infty$ along the sequence, and $c,C$ are positive constants independent of $n$. The proof of Proposition~\ref{prop:middle} occupies this section.
+
+\subsection{The degree budget}
+Let $s=3\log\ell/\ell$ and
+\[
+ V_+=\{i:r_i>1+8/\ell\},\qquad V_-=\{i:r_i<1-s\},\qquad r'_i=\max(r_i,1-s),\qquad M_0=M\big((r'_i)_{i\notin V_+}\big),
+\]
+and let $F_0(y)=\prod_{i\notin V_+}(1-e^{-r'_iy})$.
+
+\begin{lemma}\label{lem:budget}
+Along the sequence,
+\begin{align}
+ &\E_\pi C\ge nM_0-2-CK(1+\log d),\label{eq:mid1}\\
+ &\sum_{V_+}(r_i-1)\le CK,\quad |V_+|\le CK\ell,\quad |V_-|\le CK/\ell^2,\quad \sum_{i\notin V_+\cup V_-}[(r_i-1)\ell]^2\le CK\ell,\label{eq:mid2}\\
+ &\sum_{i\notin V_+}e^{-r'_i\ell}\le C.\label{eq:mid3}
+\end{align}
+\end{lemma}
+
+\begin{proof}
+For~\eqref{eq:mid1} apply Lemma~\ref{lem:records} to $T=V\setminus V_+$ with $b_i=n/r'_i$, and Lemma~\ref{lem:aux} with $d'_i=dr'_i$ for all $i$ (so $r'_i=r_i$ on $V_+$). As in the proof of Proposition~\ref{prop:sparse}, the endpoint term is at least $-2$ and, dropping the nonnegative diagonal terms, $K_{ij}-b_i-b_j\ge-2n\sum_{l\le3}\Theta^{(l)}_{ij}$ with $\Theta^{(l)}_{ij}=Q^l(i,j)/r'_j$. Every $d'_k\ge d/2$, so $Q^l(i,j)\le2l/d$, $\Theta^{(l)}_{ij}\le12/d$, and the row sums of $\Theta^{(l)}$ are at most $2$. The rates $r'_i/n$ of the targets lie in $[(1-s)/n,(1+8/\ell)/n]$, and Lemma~\ref{lem:marks} gives~\eqref{eq:mid1}.
+
+Fix $y\ge\ell/2$, put $p=e^{-y}$, $w=p/(1-p)$ and $T_i=f_y(1)+(r_i-1)yw$, the tangent of $f_y$ at $1$ evaluated at $r_i$. We claim $f_y(r'_i)\le T_i$ for $i\notin V_+$ and $T_i\ge0$ for $i\in V_+$. For $i\notin V_+\cup V_-$ this is concavity. For $i\in V_-$, $x:=pe^{sy}>p$ and $f_y(1-s)-f_y(1)=\log\frac{1-x}{1-p}\le-\frac{x-p}{1-p}=-w(e^{sy}-1)\le-yw\le T_i-f_y(1)$, because $e^{sy}\ge1+y$: at $y=\ell/2$, $e^{sy}=\ell^{3/2}$, and $sy-\log(1+y)$ increases for $y\ge1/s$, while $1/s<\ell/2$. For $i\in V_+$, $(r_i-1)y\ge4$ and $f_y(1)\ge-w$. Since $\sum_i(r_i-1)=0$, $\sum_iT_i=nf_y(1)$, and therefore
+\begin{equation}\label{eq:tangent}
+ \log F_0(y)\le n\log(1-p)-\Sigma(y),\qquad \Sigma(y)=\sum_{i\in V_+}T_i+\sum_{i\notin V_+}\big(T_i-f_y(r'_i)\big)\ge0\qquad(y\ge\ell/2).
+\end{equation}
+For $y<\ell/2$: since $|V_+|(1+8/\ell)<n$, there are more than $4n/\ell$ targets, each with $r'_i\le1+8/\ell$, so $F_0(y)\le\exp(-4ne^{-(1+8/\ell)\ell/2}/\ell)\le e^{-\sqrt n}$; the same holds for $(1-p)^n$. Hence
+\[
+ M_0-H_n=\int_0^\infty\big((1-e^{-y})^n-F_0\big)dy\ \ge\ \int_\ell^{\ell+1}(1-p)^n\big(1-e^{-\Sigma(y)}\big)dy-\ell e^{-\sqrt n}.
+\]
+On $[\ell,\ell+1]$, $p\in[1/(en),1/n]$, $(1-p)^n\ge1/4$, and the summands of $\Sigma$ are bounded below as follows. For $i\in V_+$, $T_i\ge(r_i-1)yw-w\ge\frac12(r_i-1)yw\ge(r_i-1)\ell/(2en)$. For $i\in V_-$, $T_i-f_y(1-s)\ge f_y(1)-yw-f_y(1-s)\ge x-w-yw\ge\ell^3/(en)-2(\ell+2)/n\ge\ell^3/(2en)$, using $-\log(1-x)\ge x$ and $\log(1-p)\ge-w$. For the remaining $i$, Taylor's theorem gives $T_i-f_y(r_i)=\frac12(-f_y''(v))(r_i-1)^2$ for some $v\in[1-s,1+8/\ell]$, and $-f''_y(v)\ge y^2e^{-vy}\ge c\ell^2/n$. Thus $\Sigma(y)\ge cW/n$ with $W=\ell\sum_{V_+}(r_i-1)+\ell^3|V_-|+\sum_{\text{rest}}[(r_i-1)\ell]^2$, and $M_0-H_n\ge c\min(W/n,1)-\ell e^{-\sqrt n}$. Combined with~\eqref{eq:mid1} and $\E_\pi C<nH_n-2$, $c\min(W,n)\le CK(1+\log d)+1$; since $K\ell=o(n)$ this gives $W\le CK\ell$, which is~\eqref{eq:mid2}, using $|V_+|\le(\ell/8)\sum_{V_+}(r_i-1)$.
+
+For~\eqref{eq:mid3} let $\phi(y)=\sum_{i\notin V_+}e^{-r'_iy}$ and $\phi(y_*)=1$. The rates $r'_i$ lie in $[1/2,2]$, so $\phi(y)\ge e^{(y_*-y)/2}$ for $y\le y_*$, and $1-F_0\ge1-e^{-\phi}$ gives $M_0\ge\int_0^{y_*}(1-\exp(-e^{(y_*-y)/2}))dy\ge y_*-C$. By~\eqref{eq:mid1}, $M_0\le H_n+CK(1+\log d)/n\le\ell+2$. Hence $y_*\le\ell+C'$ and $\phi(\ell)\le\phi(y_*)e^{2C'}$.
+\end{proof}
+
+\subsection{The retained targets}
+Let $\nu=\ell^{-1/4}$ and $V_+^*=\{r_i>1+\nu\}\subseteq V_+$; by~\eqref{eq:mid2}, $\sum_{V_+^*}r_i\le(1+1/\nu)\sum_{V_+^*}(r_i-1)\le CK/\nu$. Let $V_{\rm e}$ be the set of $i\notin V_+\cup V_-$ that have more than $\nu d$ neighbours in $V_+^*$ or satisfy $\sum_{j\sim i,\,j\in V_-}1/d_j>\nu$. Counting edges, $|V_{\rm e}|\le\nu^{-1}d^{-1}\sum_{V_+^*}d_j+\nu^{-1}\sum_i\sum_{j\sim i,\,j\in V_-}d_j^{-1}\le CK/\nu^2+|V_-|/\nu\le CK\sqrt\ell$. Put
+\[
+ V_0=V\setminus(V_+\cup V_-\cup V_{\rm e}).
+\]
+On $V_0$, $r_i=r'_i\in[1-s,1+8/\ell]$, and $\sum_{i\notin V_0}r_i\le CK\ell$, $|V\setminus V_0|\le CK\ell$.
+
+\begin{lemma}[Deletion]\label{lem:deletion}
+Let $S\subseteq V_0$, $Z=V\setminus(S\cup V_+)$, and $X=|Z|+\ell\sum_{i\in Z}(1-r_i)_+$. If $X\le n/12$ and $n$ is large, then $n(M_S-H_n)\ge-12X-1$, where $M_S=M((r_i)_{i\in S})$. In particular $n(M_{V_0}-H_n)\ge-o(K\ell)$.
+\end{lemma}
+
+\begin{proof}
+For $\ell/2\le y\le3\ell$, the argument for~\eqref{eq:tangent}, applied to the sum over $S$ only, gives $\log F_S\le n\log(1-p)-\sum_{i\in Z}T_i$, and $-T_i\le w+yw(1-r_i)_+\le2p[1+3\ell(1-r_i)_+]$. So $F_S\le(1-p)^ne^{6pX}$ and $F_S-(1-p)^n\le6pXe^{-np+6pX}\le6pXe^{-np/2}$. Since $dp=-p\,dy$, $n\int6pXe^{-np/2}dy\le12X$. For $y<\ell/2$, $S$ contains at least $n/2$ vertices of rate at most $1+8/\ell$, so $F_S\le e^{-\sqrt n}$. For $y>3\ell$, $F_S-(1-p)^n\le np$ and $n\int_{3\ell}^\infty np\,dy=1/n$. Since $M_S-H_n=\int_0^\infty((1-e^{-y})^n-F_S)dy$, the bound follows. For $S=V_0$, $Z=V_-\cup V_{\rm e}$ and $X\le(1+\ell)|V_-|+(1+3\log\ell)|V_{\rm e}|=O(K\sqrt\ell\log\ell)$.
+\end{proof}
+
+\subsection{Returns, the trace on the targets, and relaxation}
+Let $Q$ be the walk with auxiliary loops making the degrees $d'_j=dr'_j$ (Lemma~\ref{lem:aux}); vertices of $V_0$ carry no loop.
+
+\begin{lemma}\label{lem:returns}
+Uniformly for $i\in V_0$: $(P_*^2)_{ii}=(1+o(1))/d$, $(Q_*^2)_{ii}=(1+o(1))/d$, and $c/d\le\|De_i\|^2\le C/d$.
+\end{lemma}
+
+\begin{proof}
+We have $d_i=(1+o(1))d$, $(P_*^2)_{ii}=\sum_{j\sim i}1/(d_id_j)$ and $(Q_*^2)_{ii}=\sum_{j\sim i}1/(d_id'_j)$, with $d'_j\ge d_j$ and $d'_j\ge(1-s)d$. For the upper bounds: neighbours in $V_+^*$ number at most $\nu d$ and have $d_j\ge d$; neighbours in $V_-$ contribute at most $\nu/d_i$ to $(P_*^2)_{ii}$ by the definition of $V_{\rm e}$; all others have $d'_j\ge d_j\ge(1-s)d$. For the lower bounds: at least $d_i-\nu d$ neighbours lie outside $V_+^*$, and there $d_j\le d'_j\le(1+\nu)d$. For $j\sim i$, $j\notin V_+^*$, $|D_{ij}|\ge\frac{n-1}n\frac1{\sqrt{d_id_j}}-\frac{\sqrt{r_ir_j}}n\ge\frac1{3d}-\frac2n\ge\frac1{6d}$, which gives the lower bound on $\|De_i\|^2$; the upper bound follows from $\|De_i\|^2\le D_{ii}^2+2\sum_{j\ne i}(r_ir_j/n^2+(P_*)_{ij}^2)\le n^{-2}+4/n+2(P_*^2)_{ii}$.
+\end{proof}
+
+\begin{lemma}\label{lem:trace}
+Along the sequence, with $J$ as in Lemma~\ref{lem:endpoint},
+\begin{equation}\label{eq:mid6}
+ \sum_{i\in V_0}J_{ii}\le CK\log^+(d^2/n)+o(K\ell).
+\end{equation}
+In particular $\theta\ge1/2$. Moreover
+\begin{equation}\label{eq:mid7}
+ \tau\le CK\ell^2,\qquad \frac c d\le g_i\le\frac{C\tau}d\quad(i\in V_0),\qquad nq_{V_0}=\sum_{i\in V_0}g_i\le2\sum_{i\in V_0}J_{ii}+3 .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Apply Lemma~\ref{lem:records} to $T=V_0$ with $b_i=n/r_i$. Since $\sum_{V_0}e^{-r_i\ell}\le C$ by~\eqref{eq:mid3} and every term is at most $1/2$, the probability that $F=i$ is at least $\Pb(B_i>n\ell)\prod_{j\ne i}\Pb(B_j\le n\ell)\ge e^{-(1+8/\ell)\ell}e^{-2C}\ge c_0/n$ for every $i\in V_0$. By Lemma~\ref{lem:endpoint}, $k_i-b_i=-2+J_{ii}/\pi_i\ge-2+nJ_{ii}/2$, so the endpoint term in~\eqref{eq:records} is at least $-2+\frac{c_0}4\sum_{V_0}J_{ii}$.
+
+For $i\ne j$ in $V_0$ let $z=e_i/h_i-e_j/h_j$; Lemma~\ref{lem:aux} gives $K_{ij}-b_i-b_j\ge n\,z^T(Q_*+Q_*^2+Q_*^3)z$. Here $(Q_*)_{ii}=0$ and $z^TQ_*z=-2\Theta_{ij}$ with $\Theta_{ij}=Q(i,j)/r_j\le(1+o(1))/d$, the rows of $\Theta$ summing to at most $1+o(1)$. The matrix $\mathfrak M=Q_*^2+Q_*^3=Q_*^2(I+Q_*)$ is positive semidefinite. Put
+\[
+ W_{ij}=\frac{\mathfrak M_{ij}}{h_ih_j}-\frac12\Big[\frac{(Q_*^3)_{ii}}{r_i}+\frac{(Q_*^3)_{jj}}{r_j}\Big].
+\]
+Then $z^T\mathfrak Mz=(Q_*^2)_{ii}/r_i+(Q_*^2)_{jj}/r_j-2W_{ij}$, and $z^T\mathfrak Mz\ge0$ gives $W_{ij}\le\frac12[(Q_*^2)_{ii}/r_i+(Q_*^2)_{jj}/r_j]\le(1+o(1))/d$ by Lemma~\ref{lem:returns}. Also $(W_{ij})_+\le\mathfrak M_{ij}/(h_ih_j)=(Q^2+Q^3)(i,j)/r_j$, whose rows sum to at most $2+o(1)$. Hence
+\[
+ \tfrac12(K_{ij}-b_i-b_j)\ge(1-o(1))K-n\big[\Theta_{ij}+(W_{ij})_+\big].
+\]
+The target rates on $V_0$ have ratio $1+o(1)$, so Lemma~\ref{lem:marks}, applied to $\Theta$ and to $W_+$, bounds the expected total loss by $2(1+o(1))K(\log d+2)$. The extensions have costs $b_j\le n/(1-s)$ and $\E\sum_{\rm ext}b_j=nM_{V_0}$; with Lemma~\ref{lem:deletion}, $nM_{V_0}\ge nH_n-o(K\ell)$, so $\E|\mathcal R|\ge(1-o(1))\ell$ because $K\ell=o(n)$. Altogether
+\[
+ \E_\pi C\ge\E_\pi C_{V_0}\ge nH_n-2-o(K\ell)+\tfrac{c_0}4\sum_{V_0}J_{ii}+(1-o(1))K\ell-2(1+o(1))K(\log d+2),
+\]
+and $\E_\pi C<nH_n-2$ gives~\eqref{eq:mid6}, since $2\log d-\ell=\log(d^2/n)$. As $J\succeq0$, it also gives $\log(d^2/n)\ge-o(\ell)$, that is $\theta\ge1/2$.
+
+For $\tau$: if $\lambda_2\le1/2$ then $\tau\le3$. Otherwise let $v$ be a unit eigenvector of $P_*$ for $\lambda_2$; then $v\perp\sqrt\pi$, $Jv=\frac{\lambda_2^2}{1-\lambda_2}v$, and $J\succeq\frac{\lambda_2^2}{1-\lambda_2}vv^T\succeq c\tau vv^T$, so $J_{ii}\ge c\tau v_i^2$. If $\sum_{V_0}v_i^2\ge1/2$, then~\eqref{eq:mid6} gives $\tau\le CK\ell$. Otherwise some $i\notin V_0$ has $v_i^2/\pi_i\ge1/(2\pi(V\setminus V_0))$, and by Lemma~\ref{lem:endpoint}, $k_i\ge J_{ii}/\pi_i-2\ge c\tau/(2\pi(V\setminus V_0))-2$. Under the standing hypothesis $k_i\le\E_\pi C<nH_n$, while $\pi(V\setminus V_0)=n^{-1}\sum_{i\notin V_0}r_i\le CK\ell/n$; hence $\tau\le CK\ell^2$. The bounds on $g_i$ follow from Lemma~\ref{lem:resolvent}(2) and Lemma~\ref{lem:returns}. Finally Lemma~\ref{lem:resolvent}(1),(4) give $g_i=R_{ii}+(r_i-1)/n\le2J_{ii}+3/n$.
+\end{proof}
+
+\subsection{The quadratic terms}
+For $G\subseteq V_0$ with $|G|\ge n/2$ let
+\[
+ \mathrm{Dg}(G)=(n-1)\int_0^\infty yF_G\sum_{i\in G}r_iR_{ii}w_i\,dy,\qquad \mathrm{Od}(G)=(n-1)\int_0^\infty yF_G\sum_{i\ne j\in G}h_ih_jR_{ij}w_iw_j\,dy
+\]
+be the two terms in~\eqref{eq:expansion}.
+
+\begin{lemma}\label{lem:quadratic}
+Uniformly for such $G$, $\mathrm{Dg}(G)\ge cK\ell$ and
+\[
+ |\mathrm{Od}(G)|\le\ell^{C}n^{-1}\Big[\tau\Big(K+\sum_{i\notin G}r_i\Big)+\sum_{i\in G}|R_{ii}|\Big]+n^{-1}.
+\]
+\end{lemma}
+
+\begin{proof}
+For $i\in V_0$, $R_{ii}=g_i-(r_i-1)/n\ge c/(2d)$ by~\eqref{eq:mid7}, so the integrand of $\mathrm{Dg}$ is nonnegative. On $[\ell,\ell+1]$, $F_G\ge\exp(-2\sum_{V_0}e^{-r_i\ell})\ge c$ by~\eqref{eq:mid3}, and $w_i\ge e^{-r_iy}\ge c/n$; hence $\mathrm{Dg}(G)\ge(n-1)\ell\cdot c\cdot\frac n2\cdot\frac c{2d}\cdot\frac cn\ge cK\ell$.
+
+Let $y_0$ be given by $\sum_Ge^{-r_iy_0}=4\ell$ and $y_1=40\ell$. For $y\in[y_0,y_1]$ put $\bar w=1/(e^y-1)$ and $x_i=h_iw_i/\bar w$ for $i\in G$, $x_i=0$ otherwise. Then $\sum_{i\ne j\in G}h_ih_jR_{ij}w_iw_j=\bar w^2\big(x^TRx-\sum_Gx_i^2R_{ii}\big)$. Since $Rh=0$ and $\|R\|\le\tau$, $|x^TRx|=|(x-h)^TR(x-h)|\le\tau\|x-h\|^2$. For $i\in G$, $|r_i-1|y\le40s\ell=120\log\ell$, so $|w_i/\bar w-1|\le|r_i-1|\ell^{122}$ and $x_i^2\le\ell^{245}$. By~\eqref{eq:mid2}, $\sum_{V_0}(r_i-1)^2\le CK/\ell$, hence $\|x-h\|^2\le\ell^{C}K+\sum_{i\notin G}r_i$. Moreover $F_G\le e^{-m(y)}$ with $m(y)=\sum_Ge^{-r_iy}\ge\frac n2e^{-(1+8/\ell)y}$, and the substitution $t=\frac n2e^{-(1+8/\ell)y}$ gives $\int_{y_0}^{y_1}yF_G\bar w^2\,dy\le C\ell n^{-2}$. This bounds the contribution of $[y_0,y_1]$. On $[0,y_0]$ we have $m\ge4\ell$ and $F_Gw_iw_j\le Cp_ip_je^{-m}$ (also for $i=j$, using a third factor of $F_G$ and $r_j/r_i\le4$), so the integrand is at most $C\tau\ell m^2e^{-m}\le C\tau\ell^3n^{-4}$; on $[y_1,\infty)$ it is at most $C\tau ny e^{-(2-2s)y}$. Both contribute at most $n^{-1}$.
+\end{proof}
+
+\subsection{Proof of Proposition~\ref{prop:middle}}
+By Lemma~\ref{lem:trace}, $\theta\in[1/2,1)$.
+
+\emph{Case $\theta>1/2$.} Then $d\ge n^{1/2+\eta}$ with $\eta=(\theta-1/2)/2$ for large $n$. Apply Proposition~\ref{prop:expansion} with $G=V_0$, $\kappa=s$, $\varrho=2$: on $V_0$, $|D_{ij}|\le2/n+1/\sqrt{d_id_j}\le2/d$ for $i\ne j$ and $\sum_{j\in V_0}|D_{ij}|\le\sqrt2+2\le4$, so $\Lambda\le C\ell^4$; and by~\eqref{eq:mid7}, $u\le\max\{2/d,\ CK\ell^2/n,\ CK\ell^2/d\}\le n^{-\eta}$. By~\eqref{eq:mid6} and~\eqref{eq:mid7}, $nq_{V_0}\le CK\ell$ and $\sum_{V_0}|R_{ii}|\le CK\ell$. The error in~\eqref{eq:expansion} is at most $\ell^Cn^{-\eta}K\ell=o(K)$, and Lemma~\ref{lem:quadratic} gives $|\mathrm{Od}(V_0)|\le\ell^Cn^{-1}(K^2\ell^3+K\ell)=o(K)$, because $K/n=1/d$. Hence, using Lemma~\ref{lem:deletion} and $M_{V_0}\le\ell+2$,
+\[
+ \E_\pi C\ge(n-1)(M_{V_0}-1/n)+cK\ell-o(K)\ge nH_n-o(K\ell)-\ell-3+cK\ell>nH_n-2
+\]
+for large $n$, because $K\to\infty$. This contradicts the standing hypothesis.
+
+\emph{Case $\theta=1/2$.} Now $K=n^{1/2+o(1)}$, $\tau\le CK\ell^2=n^{1/2+o(1)}$ and, by~\eqref{eq:mid6}--\eqref{eq:mid7}, $nq_{V_0}=o(K\ell)$. Split
+\[
+ G=\{i\in V_0:g_i\le n^{-1/100}\},\quad G_1=\{i\in V_0:n^{-1/100}<g_i\le1/100\},\quad G_2=\{i\in V_0:g_i>1/100\}.
+\]
+Then $|V_0\setminus G|\le n^{1/100}nq_{V_0}\le n^{0.51+o(1)}$ and $|G_2|\le100\,nq_{V_0}=o(K\ell)$.
+
+Proposition~\ref{prop:expansion} applies to $G$ with $\kappa=s$, $\varrho=2$ and $u\le n^{-1/100}$ (for large $n$). Its error is at most $\ell^Cn^{-1/100}(1+nq_{V_0})=n^{0.49+o(1)}=o(K)$, and by Lemma~\ref{lem:quadratic}, $|\mathrm{Od}(G)|\le\ell^Cn^{-1}\cdot n^{1/2+o(1)}\cdot n^{0.51+o(1)}=o(K)$. Hence
+\begin{equation}\label{eq:bulk}
+ \E_\pi C_G\ge(n-1)(M_G-1/n)+cK\ell-o(K).
+\end{equation}
+
+Next we restore $G_1$. By~\eqref{eq:physical} and the Bonferroni inequality,
+\begin{align*}
+ \E_\pi C_{G\cup G_1}-\E_\pi C_G&=(n-1)\int_0^\infty\Pb(\text{$G$ covered, $G_1$ not covered by time $ny$})\,dy\\
+ &\ge(n-1)\int_{y_0}^{y_1}\Big[\sum_{i\in G_1}J_i-\sum_{\{i,j\}\subseteq G_1}S_{\{i,j\}}\Big]dy .
+\end{align*}
+Proposition~\ref{prop:pinned} applies to each $i\in G_1$: $\max_{k\in G}|D_{ik}|\le2/d$, $\sum_{k\in G}|D_{ik}|\le4$, and $\Lambda_1=n^{o(1)}$ because $\tau,nq_G\le n^{1/2+o(1)}$. Here $a_i\in[0.98,\,r_i(1+2/n)]$, so $e^{-a_iy}\ge e^{-r_iy}(1-160\ell/n)$ on $[y_0,y_1]$, and the substitution used in Lemma~\ref{lem:quadratic} gives $\int_{y_0}^{y_1}e^{-a_iy}F_G\,dy\le Cn^{-0.97}$. Since $F_G\le n^{-4}$ on $[0,y_0]$ and $e^{-r_iy}\le n^{-30}$ on $[y_1,\infty)$,
+\[
+ (n-1)\sum_{i\in G_1}\int_{y_0}^{y_1}J_i\,dy\ge(n-1)\sum_{i\in G_1}\int_0^\infty e^{-r_iy}F_G\,dy-|G_1|\,n^{-0.22+o(1)}\ge(n-1)(M_{G\cup G_1}-M_G)-o(K),
+\]
+where the last step uses $|G_1|\le n^{0.51+o(1)}$ and $M_{G\cup G_1}-M_G=\int F_G(1-\prod_{G_1}(1-e^{-r_iy}))\le\sum_{G_1}\int e^{-r_iy}F_G$. For distinct $i,j\in G_1$, Lemma~\ref{lem:twosite} gives $S_{\{i,j\}}(y)\le e^{-1.95y}$ for large $n$, since $r_i+r_j\ge2-2s$, $g_i+g_j\le1/50$, $|D_{ij}|\le2/d$ and $\tau/n\to0$. As $y_0\ge(1-o(1))\ell$, the pair term is at most $n\,|G_1|^2n^{-1.95+o(1)}=n^{0.07+o(1)}=o(K)$. With~\eqref{eq:bulk},
+\[
+ \E_\pi C\ge\E_\pi C_{G\cup G_1}\ge(n-1)(M_{G\cup G_1}-1/n)+cK\ell-o(K).
+\]
+Finally apply Lemma~\ref{lem:deletion} to $S=G\cup G_1$, so $Z=V_-\cup V_{\rm e}\cup G_2$. By Cauchy--Schwarz and~\eqref{eq:mid2}, $\ell\sum_{G_2}(1-r_i)_+\le(|G_2|\sum_{G_2}[(r_i-1)\ell]^2)^{1/2}\le(o(K\ell)\cdot CK\ell)^{1/2}=o(K\ell)$, so $X=o(K\ell)$ and $nM_{G\cup G_1}\ge nH_n-o(K\ell)$. Therefore $\E_\pi C\ge nH_n+cK\ell-o(K\ell)-\ell-3>nH_n-2$, a contradiction. This proves Proposition~\ref{prop:middle}.
+
+\section{Dense graphs}\label{sec:dense}
+
+\begin{proposition}\label{prop:dense}
+Let $G_n\ne K_n$ be connected simple graphs on $n$ vertices, for $n$ in an infinite set, with $\log d/\log n\to1$. Then $\E_\pi C(G_n)>\cK_n$ for all large $n$.
+\end{proposition}
+
+We first record two bounds valid for every connected simple graph. Put $S=d/\min_id_i=\max_i1/r_i$; note $r_i\le(n-1)/d<K$.
+
+\begin{lemma}\label{lem:deficit}
+For every connected simple graph on $n\ge3$ vertices, $\E_\pi C\ge nS-2$. If moreover $d>2KS^2$, then with $b_i=n/r_i-2KS^2$,
+\begin{align}
+ \E_\pi C&\ge nM(r)-2-2KS^2H_n+\tfrac12\E\big[J_{FF}/\pi_F\big],\label{eq:deficit1}\\
+ \E_\pi C-\cK_n&\ge nS\,e^{-H_{n-1}/S}-2-2KS^2H_n ,\label{eq:deficit2}
+\end{align}
+where $M(r)=\E\max_iE_i/r_i$, $J$ is as in Lemma~\ref{lem:endpoint}, and $F$ is the first element of the list in Lemma~\ref{lem:records} for $T=V$ and these $b_i$.
+\end{lemma}
+
+\begin{proof}
+By Lemma~\ref{lem:voltage}, $\E_\pi C\ge k_i\ge n/r_i-2$ for every $i$. Apply Lemma~\ref{lem:records} with $T=V$. Since $r_i<K$, $n/r_i>d>2KS^2$, so the $b_i$ are positive. By Lemmas~\ref{lem:voltage} and~\ref{lem:endpoint}, $k_i-b_i\ge-2+J_{ii}/\pi_i\ge-2$, and $K_{ij}-b_i-b_j\ge-2n/(dr_ir_j)+4KS^2\ge0$. Since $\max_ib_iE_i\ge n\max_iE_i/r_i-2KS^2\max_iE_i$, $\E\max B\ge nM(r)-2KS^2H_n$, which gives~\eqref{eq:deficit1}. For~\eqref{eq:deficit2}, fix $i_0$ with $1/r_{i_0}=S$. The function $s\mapsto\E\max_is_iE_i$ is convex, symmetric in the coordinates other than $i_0$, and increasing; the mean of $1/r_j$ over $j\ne i_0$ is at least $(n-1)/(n-r_{i_0})\ge u:=(n-1)/n$. Hence $M(r)\ge\E\max(SE_0,uY)$ with $Y$ the maximum of $n-1$ independent unit exponentials independent of $E_0$, and conditioning on $Y$,
+\[
+ \E\max(SE_0,uY)=u\E Y+S\,\E e^{-uY/S}\ge uH_{n-1}+Se^{-uH_{n-1}/S}.
+\]
+Since $nuH_{n-1}=\cK_n$ and $J\succeq0$,~\eqref{eq:deficit2} follows.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{prop:dense}]
+Suppose not; along a subsequence $\E_\pi C\le\cK_n<nH_n-2$, and $K=n/d=n^{o(1)}$. By Lemma~\ref{lem:deficit}, $S\le2H_n$, then $d>2KS^2$ for large $n$, and~\eqref{eq:deficit2} forces $S\to1$: if $S\ge1+\epsilon$ on a further subsequence, $nSe^{-H_{n-1}/S}\ge e^{-1}n^{\epsilon/(1+\epsilon)}$ exceeds $2+2KS^2H_n=n^{o(1)}$. From~\eqref{eq:deficit1}, $J\succeq0$ and $M(r)\ge H_n\cdot n^{-1}\sum_i1/r_i$ we get $\sum_i(1/r_i-1)\le CK$, and since $1/r_i-1=(1-r_i)+(1-r_i)^2/r_i$ and $\sum_i(1-r_i)=0$,
+\begin{equation}\label{eq:dense-var}
+ e_r:=\sum_i(r_i-1)^2\le K\sum_i\frac{(1-r_i)^2}{r_i}\le CK^2 .
+\end{equation}
+Call $i$ a bulk vertex if $|r_i-1|\le1/\ell$; there are at most $CK^2\ell^2$ other vertices.
+
+\emph{Relaxation.} We claim $\tau\le CK\ell$. If $\lambda_2\le1/2$ then $\tau\le3$. Otherwise let $v$ be a unit eigenvector of $P_*$ for $\lambda_2$. Then $|v_i|\le2|(P_*v)_i|\le2((P_*^2)_{ii})^{1/2}$ and $(P_*^2)_{ii}=\sum_{j\sim i}1/(d_id_j)\le S/d$, so the non-bulk vertices carry $\sum v_i^2\le CK^2\ell^2S/d=o(1)$. As in the proof of Lemma~\ref{lem:trace}, $J_{ii}\ge v_i^2/(4(1-\lambda_2))$. For a bulk vertex $i$, $\Pb(F=i)\ge\Pb(B_i>n\ell)\prod_{j\ne i}\Pb(B_j\le n\ell)$. Here $n\ell/b_i\le r_i\ell(1+4K^2S^2/n)\le\ell+2$, and $\Pb(B_j>n\ell)\le e^{-r_j\ell}$, with $\sum_je^{-r_j\ell}\le e+CK^2\ell^2n^{-1/S}\le C$ and each term at most $1/2$; so $\Pb(F=i)\ge c/n$. Hence $\E[J_{FF}/\pi_F]\ge c\sum_{\text{bulk}}v_i^2/(1-\lambda_2)\ge c'/(1-\lambda_2)$, and~\eqref{eq:deficit1} with $M(r)\ge H_n$ gives $1/(1-\lambda_2)\le CKS^2H_n$. Since $\tau\le3/(1-\lambda_2)$, the claim follows.
+
+\emph{The expansion.} Apply Proposition~\ref{prop:expansion} with $G=V$, $\kappa=\max(1-1/S,1/\ell)$ and $\varrho=K$. Hypothesis~(a) holds because $r_i\ge1/S$ and all bulk vertices have $r_i\le1+\kappa$. For~(c), $\sum_j|D_{ij}|\le|D_{ii}|+\sqrt{r_i}\,n^{-1}\sum_j\sqrt{r_j}+\sum_{j\sim i}(d_id_j)^{-1/2}\le1+\sqrt K+\sqrt{KS}$, so $\Lambda=n^{o(1)}$. For~(b), $|D_{ij}|\le K/n+S/d$ for $i\ne j$, $\|De_i\|^2\le K^2/n^2+2K/n+2S/d$ and $g_i\le\tau\|De_i\|^2$, so $u\le n^{-1+o(1)}$. Moreover $nq_V=\sum_ig_i=\Tr(DB^{-1}D)\le\tau\|D\|_F^2$. Let $e=\|D\|_F^2+e_r$. Write $p_i=e^{-r_iy}$, $\bar w=1/(e^y-1)$ and $v_i=h_iw_i$. Since $Rh=0$,
+\[
+ \sum_ir_iR_{ii}w_i-\sum_{i\ne j}h_ih_jR_{ij}w_iw_j=\sum_ir_iR_{ii}(w_i+w_i^2)-(v-\bar wh)^TR(v-\bar wh),
+\]
+and $R_{ii}=g_i-(r_i-1)/n$, $\|R\|\le\tau$. Using $\cK_n=(n-1)(H_n-1/n)$, Proposition~\ref{prop:expansion} gives
+\[
+ \E_\pi C-\cK_n\ge(n-1)(M(r)-H_n)+X_1-X_2-X_3-|\mathrm{Err}|,
+\]
+where $X_1=(n-1)\int yF\sum_ir_ig_i(w_i+w_i^2)$, $X_2=(n-1)\int yF\sum_ir_i|r_i-1|(w_i+w_i^2)/n$, $X_3=\tau(n-1)\int yF\|v-\bar wh\|^2$, and $|\mathrm{Err}|\le n^{-1+o(1)}(1+e)$. We bound these terms.
+
+(i) $(n-1)(M(r)-H_n)\ge\frac{n-1}nH_n\sum_i(1/r_i-1)\ge\frac\ell{2K}e_r$ by~\eqref{eq:dense-var}.
+
+(ii) On $[\ell,\ell+1]$, $F\ge\exp(-2\sum_je^{-r_j\ell})\ge c$ and, for bulk $i$, $r_iw_i\ge r_ie^{-r_i(\ell+1)}\ge c/n$. Hence $X_1\ge c\ell\sum_{\text{bulk}}g_i\ge c\ell\big(\tfrac12\|D\|_F^2-CK^2\ell^2n^{-1+o(1)}\big)$, by Lemma~\ref{lem:resolvent}(4) and $g_i\le n^{-1+o(1)}$.
+
+(iii) For each $i$, $(n-1)\int yFr_i(w_i+w_i^2)\,dy\le n^{o(1)}$. Indeed $F(w_i+w_i^2)=p_i(1-p_i)^{-1}\prod_{j\ne i}(1-p_j)$; on $[y_0,\infty)$ (with $y_0$ as in Step~1 of the proof of Proposition~\ref{prop:expansion}) this is at most $2e^{-y/S}$ and $\int_{y_0}^\infty2yr_ie^{-r_iy}dy\le C(1+y_0)e^{-y_0/S}\le n^{-1+o(1)}$; on $[0,y_0]$ use $(1-p_k)/(1-p_i)\le KS$ for some $k\ne i$ and $\prod_{j\ne i,k}(1-p_j)\le e^2n^{-4}$. Therefore $X_2\le n^{-1+o(1)}\sum_i|r_i-1|\le n^{-1/2+o(1)}e^{1/2}$.
+
+(iv) For $y\in[y_0,y_1]$ and every $i$, $r_i(w_i-\bar w)^2\le n^{o(1)}\bar w^2(r_i-1)^2$: if $r_i\ge1$ then $0\le1-w_i/\bar w\le\min(1,2(r_i-1)y)$, and if $r_i<1$ then $|w_i/\bar w-1|\le2(1-r_i)ye^{40\kappa\ell}$. So $\|v-\bar wh\|^2\le n^{o(1)}\bar w^2e_r$ there, and $\int yF\bar w^2\le n^{-2+o(1)}$ as in~\eqref{eq:intFomega}. Outside $[y_0,y_1]$ the integrand is bounded as in Step~6 of that proof. Hence $X_3\le n^{-1+o(1)}e_r+n^{-2}$.
+
+Altogether
+\[
+ \E_\pi C-\cK_n\ge\frac{c\ell}{K}e-n^{-1/2+o(1)}e^{1/2}-n^{-1+o(1)}(1+e).
+\]
+If $e\ge n^{-1/4}$ the right side is positive for large $n$, a contradiction.
+
+\emph{Few missing edges.} If $e<n^{-1/4}$, let $\delta_i=n-1-d_i$ be the number of non-neighbours of $i$ and $\bar\delta$ their mean. Each non-adjacent pair $i\ne j$ has $D_{ij}=\sqrt{r_ir_j}/n\ge1/(Sn)$, so $n\bar\delta/(S^2n^2)\le\|D\|_F^2<n^{-1/4}$ and $\bar\delta\le4n^{3/4}$. Also $|\delta_i-\bar\delta|=d|r_i-1|\le n\,e_r^{1/2}\le n^{7/8}$. Thus every vertex misses at most $2n^{7/8}$ edges, and Corollary~\ref{cor:nearcomplete} below gives $\E_\pi C>\cK_n$ for large $n$, since $G_n\ne K_n$. This contradiction proves Proposition~\ref{prop:dense}.
+\end{proof}
+
+\section{Graphs close to the complete graph}\label{sec:nearcomplete}
+
+In this section the chain is the walk of a network on $V$, $|V|=n$, with conductances $w_{ij}=1+nU_{ij}$ for $i\ne j$, where $U$ is real symmetric with zero diagonal and $1+nU_{ij}\ge0$. Put
+\[
+ z=\max_i\sum_j|U_{ij}|,\qquad Q_U=\sum_{i,j}U_{ij}^2,\qquad B_U=\sum_i\Big(\sum_j|U_{ij}|\Big)^2 .
+\]
+
+\begin{theorem}\label{thm:nearcomplete}
+There are absolute constants $c,C,\eta>0$ and $n_0$ such that for $n\ge n_0$ and $z\le\eta$,
+\[
+ \E_\pi C-\cK_n\ \ge\ c\,Q_U\log n-C\,B_U\,n^{-1+Cz}(1+\log n)^3 .
+\]
+\end{theorem}
+
+\begin{corollary}\label{cor:nearcomplete}
+There is $n_1$ such that for $n\ge n_1$ every simple graph obtained from $K_n$ by deleting a nonempty set of edges, at most $n/(\log n)^4$ of them at each vertex, satisfies $\E_\pi C>\cK_n$.
+\end{corollary}
+
+\begin{proof}
+Take $U_{ij}=-1/n$ on the $m\ge1$ deleted edges and $U_{ij}=0$ otherwise. Then $z=\delta_{\max}/n\le(\log n)^{-4}$, where $\delta_{\max}$ is the largest number of deleted edges at a vertex, $Q_U=2m/n^2$, $B_U=\sum_i\delta_i^2/n^2\le\delta_{\max}Q_U$ and $n^{Cz}\le2$. Theorem~\ref{thm:nearcomplete} gives $\E_\pi C-\cK_n\ge Q_U[c\log n-2C(1+\log n)^3(\log n)^{-4}]>0$ for large $n$.
+\end{proof}
+
+The rest of this section proves Theorem~\ref{thm:nearcomplete}. Write $U=zW$ (if $z=0$ there is nothing to prove), $t_i=\sum_j|W_{ij}|\le1$, $\rho_i=\sum_jW_{ij}$, $\bar\rho=n^{-1}\sum_i\rho_i$, $A_1=\sum_it_i$, $A_2=\sum_it_i^2$ and $Q=\sum_{i,j}W_{ij}^2$, so that $Q_U=z^2Q$, $B_U=z^2A_2$, $A_1^2\le nA_2$ and $Q\le A_2\le A_1\le n$. Let $\mathsf P=(|W_{ij}|)$; it is symmetric with row sums $t_i\le1$, hence a contraction in $\ell^1$, $\ell^2$ and $\ell^\infty$. For $x\in[0,z]$ we consider the network with $U=xW$ and denote by $E(x)$ its stationary expected cover time, so that $E(0)=\cK_n$.
+
+\subsection{A set-hitting formula}
+Fix $x$ and put $v_i=x\rho_i$, $L_U=\operatorname{diag}(v)-xW$, $\mathcal B=I+L_U$, $\mathcal G=\mathcal B^{-1}$, $\bar d=n-1+nx\bar\rho$ (the average degree) and $\alpha=\mathcal G(v-\bar v\one)$. Since $\|L_U\|\le2x$, $\mathcal B\succ0$ for $x\le z\le\eta\le1/4$. For $\varnothing\ne A\subseteq V$ put $\mathcal K_A=(\mathcal G_{AA})^{-1}$ and
+\[
+ q(A)=\one^T\mathcal K_A\one,\qquad P(A)=\one^T\mathcal K_A\alpha_A,\qquad Y(A)=\alpha_A^T\mathcal K_A\alpha_A .
+\]
+
+\begin{lemma}\label{lem:sethitting}
+For $\varnothing\ne A\subseteq V$, $\E_\pi T_A=\pi\cdot\alpha-\bar d/n-Y(A)/\bar d+(\bar d-P(A))^2/(\bar d\,q(A))$, and $\pi\cdot\alpha=\alpha^T\mathcal B\alpha/\bar d\ge0$. Consequently, with $\epsilon_A=(-1)^{|A|+1}$,
+\begin{equation}\label{eq:EC-formula}
+ E(x)=\pi\cdot\alpha-\frac{\bar d}n+\bar dI_0-2I_1+\frac{I_2}{\bar d}-\frac1{\bar d}\sum_{A\ne\varnothing}\epsilon_AY(A),\qquad I_k=\sum_{A\ne\varnothing}\epsilon_A\frac{P(A)^k}{q(A)} .
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+The Laplacian of the network is $\mathcal L=n\mathcal B-\one\one^T$, and the degrees are $d_x=n-1+nv_x$. Let $h=\E_\cdot T_A$, so $h_A=0$ and $(\mathcal Lh)_x=d_x$ for $x\in C=V\setminus A$. With $\sigma=\one^Th$ and $c=(\sigma+n-1)/n$ this reads $(\mathcal Bh)_C=c\one_C+v_C$. Put $\varphi=h-\alpha$; since $\mathcal B\alpha=v-\bar v\one$, $(\mathcal B\varphi)_C=(c+\bar v)\one_C$, so $\mathcal B\varphi=\kappa\one+\psi$ with $\kappa=c+\bar v$ and $\psi$ supported on $A$. As $\mathcal B\one=\one$ and $\mathcal G$ is symmetric, $\varphi=\kappa\one+\mathcal G\psi$ and $\one^T\mathcal G=\one^T$. The condition $\varphi_A=-\alpha_A$ gives $\psi_A=-\mathcal K_A(\kappa\one_A+\alpha_A)$, so $\one^T\psi=-\kappa q-P$. Also $\one^T\alpha=\one^T(v-\bar v\one)=0$. Hence $\sigma=n\kappa-\kappa q-P$; comparing with $\sigma=nc-n+1=n\kappa-\bar d$ gives $\kappa=(\bar d-P)/q$. Next, $n\bar d\,\E_\pi T_A=\sum_xd_xh_x=(n-1)\sigma+n\bar v\sigma+n(v-\bar v\one)^Th$, and $(v-\bar v\one)^Th=\alpha^T\mathcal Bh=\alpha^T\psi+\alpha^T\mathcal B\alpha=-\kappa P-Y+\alpha^T\mathcal B\alpha$. Therefore $n\bar d\,\E_\pi T_A=\bar d\sigma-n\kappa P-nY+n\alpha^T\mathcal B\alpha$, and inserting $\bar d\sigma=n\bar d\kappa-\bar d^2$ and $\kappa=(\bar d-P)/q$ gives the formula, with $\pi\cdot\alpha=\sum_x d_x\alpha_x/(n\bar d)=(v-\bar v\one)^T\alpha/\bar d=\alpha^T\mathcal B\alpha/\bar d$. Finally $\E_\pi C=\sum_{A\ne\varnothing}\epsilon_A\E_\pi T_A$ by inclusion--exclusion, and $\sum_{A\ne\varnothing}\epsilon_A=1$.
+\end{proof}
+
+\begin{remark}\label{rem:check-identities}
+The formula of Lemma~\ref{lem:sethitting}, the identity $q(A)=n-\one^T\mathcal B_{CC}^{-1}\one$ used below, the endpoint identity~\eqref{eq:endpoint}, the inclusion--exclusion formula for $\E_\pi C$ and the holding identity in the proof of Lemma~\ref{lem:holding} were checked in exact rational arithmetic on random networks with five and six vertices by the script \nolinkurl{code/check_identities.py}; its output is \nolinkurl{data/check_identities.txt}.
+\end{remark}
+
+\subsection{Paths}
+A path is a sequence $\gamma=(i_0,\dots,i_l)$, $l\ge0$, with $W_{i_{j-1}i_j}\ne0$; its vertex set is $T_\gamma$ and
+\[
+ \lambda_\gamma=\frac{x^l\prod_{j=1}^lW_{i_{j-1}i_j}}{\prod_{j=0}^l(1+x\rho_{i_j})},\qquad \nu_\gamma=x(\rho_{i_0}-\bar\rho)\lambda_\gamma,\qquad \omega_\gamma=x^2(\rho_{i_0}-\bar\rho)(\rho_{i_l}-\bar\rho)\lambda_\gamma .
+\]
+
+\begin{lemma}\label{lem:paths}
+The series below converge absolutely, and for $\varnothing\ne A\subseteq V$
+\[
+ q(A)=\sum_\gamma\lambda_\gamma\one[T_\gamma\cap A\ne\varnothing],\quad P(A)=\sum_\gamma\nu_\gamma\one[T_\gamma\cap A\ne\varnothing],\quad Y(A)=\sum_\gamma\omega_\gamma\one[T_\gamma\cap A\ne\varnothing],
+\]
+and $\sum_{A\ne\varnothing}\epsilon_AY(A)=\sum_{\gamma:T_\gamma=V}\omega_\gamma$.
+\end{lemma}
+
+\begin{proof}
+Write $\mathcal B=\Delta(I-\Delta^{-1}xW)$ with $\Delta=\operatorname{diag}(1+x\rho_i)$; the matrix $\Delta^{-1}xW$ has absolute row sums at most $x/(1-x)<1$, so for any $C\subseteq V$, $(\mathcal B_{CC})^{-1}_{ab}$ is the sum of $\lambda_\gamma$ over paths from $a$ to $b$ inside $C$, absolutely convergent. In particular $\mathcal G_{ab}=\sum_{\gamma:a\to b}\lambda_\gamma$ and, since $\mathcal G\one=\one$, the paths starting at any $a$ have total weight $1$. Let $C=V\setminus A$ and $f=\mathcal G_{:A}\mathcal K_A\one$. Then $f_A=\one$, $(\mathcal Bf)_C=0$, and $\one^Tf=q(A)$. From $\mathcal B\one=\one$ we get $f_C=\one_C-\mathcal B_{CC}^{-1}\one_C$, so $1-f_a$ is the total weight of paths from $a$ inside $C$ and $f_a$ is the total weight of paths from $a$ that meet $A$ (also for $a\in A$). Summing over $a$ gives $q(A)$. Next $P(A)=\alpha_A^T\mathcal K_A\one=\alpha^T\mathcal Bf=x(\rho-\bar\rho\one)^Tf$, which gives the formula for $P$. For $Y$, the Schur complement of $\mathcal B_{CC}$ in $\mathcal B$ is $\mathcal K_A$, so minimizing $g^T\mathcal Bg$ over $g$ with $g_A=\alpha_A$ gives $Y(A)=\alpha^T\mathcal B\alpha-(\mathcal B\alpha)_C^T\mathcal B_{CC}^{-1}(\mathcal B\alpha)_C$; with $\mathcal B\alpha=x(\rho-\bar\rho\one)$ and the path expansions of $\mathcal G$ and $\mathcal B_{CC}^{-1}$ this is the stated formula. Finally $\sum_{A\ne\varnothing}\epsilon_A\one[T\cap A\ne\varnothing]=1-\one[V\setminus T\ne\varnothing]$.
+\end{proof}
+
+For a family of path weights $(p_\gamma)$ define the incidence vector
+\[
+ I_p(i)=\sum_{\gamma:\,i\in T_\gamma}e^{8(l_\gamma+1)}|p_\gamma| .
+\]
+Primes denote derivatives in $x$. We say that a family is of first type if $\|I_p\|_1\le C_1A_1$, $\|I_p\|_2\le C_1A_2^{1/2}$ and $\|I_p\|_\infty\le C_1$, and of second type if $\|I_p\|_1\le C_1A_2$ and $\|I_p\|_\infty\le C_1$, where $C_1$ is an absolute constant.
+
+\begin{lemma}\label{lem:incidence}
+If $z\le e^{-8}/4$, then uniformly for $x\in[0,z]$: the families $\lambda^+=(\lambda_\gamma\one[l_\gamma\ge1])$, $x^{-1}\nu$, $\lambda'$, $\nu'$ are of first type, with $I_{\lambda^+}(i)\le C_1xt_i$; the families $\lambda''$, $\nu''$ are of second type; and $\sum_{T_\gamma=V}|\omega_\gamma|\le C_1x^2A_2 2^{-n}$.
+\end{lemma}
+
+\begin{proof}
+For $l\ge0$ and $0\le j\le l$, the sum of $x^l\prod|W_{i_{k-1}i_k}|$ over paths of length $l$ with $i_j=i$ is $x^l(\mathsf P^j\one)_i(\mathsf P^{l-j}\one)_i$, and the denominators are at most $(1-x)^{-l-1}$. For $l\ge1$ one of $j,l-j$ is positive and $(\mathsf P^k\one)_i\le t_i$ for $k\ge1$. Hence $I_{\lambda^+}(i)\le t_i\sum_{l\ge1}(l+1)e^{8(l+1)}(2x)^l\cdot2\le C_1xt_i$, since $4e^{8}z\le1$. The derivative of $\lambda_\gamma$ is $(l/x)\lambda_\gamma-\lambda_\gamma\sum_j\rho_{i_j}/(1+x\rho_{i_j})$, so $|\lambda'_\gamma|\le(l+2(l+1)x)x^{l-1}2^{l+1}\prod|W|$ for $l\ge1$ and $|\lambda'_\gamma|\le4t_i$ for $\gamma=(i)$; this gives $I_{\lambda'}(i)\le C_1t_i$, and the norms of $t$ are $A_1$, $A_2^{1/2}$ and at most $1$. For $\nu$ and $\nu'$ the initial factor $|\rho_{i_0}-\bar\rho|\le t_{i_0}+A_1/n=:\tilde t_{i_0}$ replaces $(\mathsf P^j\one)_i$ by $(\mathsf P^j\tilde t)_i$, and $\|\tilde t\|_1\le2A_1$, $\|\tilde t\|_2\le2A_2^{1/2}$, $\|\tilde t\|_\infty\le2$. For $\lambda''$: at $l\ge2$ the total weight of paths of length $l$ is $\one^T\mathsf P^l\one=t^T\mathsf P^{l-2}t\le A_2$, and $|\lambda''_\gamma|\le Cl^2x^{l-2}2^l\prod|W|$; at $l=1$, $|\lambda''_\gamma|\le C|W_{ij}|(t_i+t_j)$ and $\sum_{i,j}|W_{ij}|(t_i+t_j)=2A_2$; at $l=0$, $|\lambda''_{(i)}|\le Ct_i^2$. The same argument with $\tilde t^T\mathsf P^{l-1}t\le2A_2$ applies to $\nu''=2(\rho_{i_0}-\bar\rho)\lambda'+x(\rho_{i_0}-\bar\rho)\lambda''$, using $\sum_i\tilde t_it_i\le2A_2$. The maximum incidences are bounded because $(\mathsf P^k\one)_i\le1$. Paths with $T_\gamma=V$ have $l\ge n-1$, and $\sum_{|\gamma|=l}|\omega_\gamma|\le x^2(2x)^l2\,\tilde t^T\mathsf P^l\tilde t\le8x^2(2x)^lA_2$.
+\end{proof}
+
+\subsection{Signed sums}
+Consider a function on subsets of a finite set $V'$ of the form
+\begin{equation}\label{eq:model}
+ q(A)=\sum_{i\in A}a_i+\sum_{e\in\mathcal E}k_e\one[T_e\cap A\ne\varnothing],
+\end{equation}
+with a countable index set $\mathcal E$, sets $T_e\subseteq V'$ with $|T_e|\ge2$, real $k_e$, and
+\begin{equation}\label{eq:modelclass}
+ |a_i-1|\le c_1z,\qquad \sum_{e:\,i\in T_e}|k_e|e^{4|T_e|}\le c_2z\qquad(i\in V').
+\end{equation}
+The class of such functions (for fixed $c_1,c_2$) is closed under replacing each $k_e$ by $\theta_ek_e$, $\theta_e\in[0,1]$, and under restriction to subsets of $V'$. For $W_0\subseteq V'$ and $y>0$ put $Z(W_0)=\sum_{A\subseteq W_0}(-1)^{|A|}e^{-yq(A)}$, and for $i\in V'$ let $q^{|i}$ be the function obtained by deleting the events $e$ with $i\in T_e$; then $q(A\cup\{i\})=q(\{i\})+q^{|i}(A)$ for $A\not\ni i$. Let $C_3=c_1+2c_2$ and $\beta=e^{-(1-C_3z)y}$.
+
+\begin{lemma}\label{lem:signed}
+Assume $C_3z\le1/20$. For $y\ge2$ and every function in the class:
+\begin{enumerate}
+\item $0<Z(V')\le\exp(-|V'|e^{-(1+C_3z)y})$;
+\item for every $K\subseteq V'$, $\big|\sum_{K\subseteq A\subseteq V'}(-1)^{|A|}e^{-yq(A)}\big|\le(2\beta)^{|K|}Z(V')$.
+\end{enumerate}
+For $0\le y\le2$ and $K\subseteq V'$, with $\varrho_0=1-e^{-3}$,
+\[
+ \Big|\sum_{K\subseteq A\subseteq V'}(-1)^{|A|}e^{-yq(A)}\Big|\le\varrho_0^{|V'|-|K|}e^{8c_2z|V'|}.
+\]
+\end{lemma}
+
+\begin{proof}
+For $i\notin W_0$, separating the sets that contain $i$ gives $Z(W_0\cup\{i\})=Z(W_0)-e^{-yq(\{i\})}Z^{|i}(W_0)$, where $Z^{|i}$ is formed with $q^{|i}$. When $Z(W_0)\ne0$ put $R_i(W_0)=e^{-yq(\{i\})}Z^{|i}(W_0)/Z(W_0)$, so $Z(W_0\cup\{i\})=Z(W_0)(1-R_i(W_0))$. We prove by induction on $m$ that for every function in the class, every $W_0$ with $|W_0|=m$ and $i\notin W_0$, $Z(W_0)>0$ and
+\[
+ e^{-(1+C_3z)y}\le R_i(W_0)\le\beta\le e^{-1.8}.
+\]
+For $m=0$, $R_i=e^{-yq(\{i\})}$ and $q(\{i\})=a_i+\sum_{e\ni i}k_e\in[1-(c_1+c_2)z,1+(c_1+c_2)z]$. Suppose the claim holds for sizes below $m$. Then for $W'\subseteq W_0$, deleting the sites of $W_0\setminus W'$ one at a time shows $Z(W')>0$ and $1\le Z(W')/Z(W_0)\le(1-\beta)^{-|W_0\setminus W'|}$. For one event $e$, $\partial_{k_e}\log Z(W_0)=-y\big[1-Z(W_0\setminus T_e)/Z(W_0)\big]$, and $(1-\beta)^{-k}-1\le k\beta2^{k+1}\le\beta e^{4k}$. Multiply all $k_e$ with $i\in T_e$ by a common factor decreasing from $1$ to $0$; this stays in the class, and at the end the function is $q^{|i}$. Integrating the logarithmic derivative gives $|\log(Z^{|i}(W_0)/Z(W_0))|\le y\beta\sum_{e\ni i}|k_e|e^{4|T_e|}\le c_2zy\beta$. Together with the bounds on $q(\{i\})$ this proves the claim for $m$.
+
+Part~(1) follows from $Z(V')=\prod_k(1-R_{v_k}(\{v_1,\dots,v_{k-1}\}))\le\exp(-\sum_kR_{v_k})$. For~(2) with $K=\{i\}\cup K'$, $i\notin K'$, the sum equals $-e^{-yq(\{i\})}\sum_{K'\subseteq A'\subseteq V'\setminus\{i\}}(-1)^{|A'|}e^{-yq^{|i}(A')}$, and $e^{-yq(\{i\})}Z^{|i}(V'\setminus\{i\})=R_iZ(V')/(1-R_i)\le2\beta Z(V')$; induction on $|K|$, applied to $q^{|i}$ on $V'\setminus\{i\}$, gives~(2).
+
+For $y\le2$ write $b_i=e^{-ya_i}$, so $0\le1-b_i\le\varrho_0$, and expand $\prod_e\exp(-yk_e\one[T_e\cap A\ne\varnothing])=\sum_F\prod_{e\in F}c_e\,\one[A\cap T_e\ne\varnothing\ \forall e\in F]$ over finite $F\subseteq\mathcal E$, with $c_e=e^{-yk_e}-1$, $|c_e|\le4|k_e|$. By inclusion--exclusion over the constraints, $\big|\sum_{A\supseteq K}(-1)^{|A|}\prod_{i\in A}b_i\one[A\cap T_e\ne\varnothing\ \forall e\in F]\big|\le2^{|F|}\varrho_0^{|V'|-|K|-\sum_{e\in F}|T_e|}$, because for $U\subseteq V'$, $\sum_{K\subseteq A\subseteq V'\setminus U}(-1)^{|A|}\prod_Ab_i$ is $\pm\prod_Kb_i\prod_{V'\setminus(K\cup U)}(1-b_i)$ or $0$. Summing over $F$ gives the bound $\varrho_0^{|V'|-|K|}\exp(8\sum_e|k_e|e^{4|T_e|})$, because $\varrho_0^{-1}\le e^4$, and $\sum_e|k_e|e^{4|T_e|}\le c_2z|V'|$.
+\end{proof}
+
+\begin{lemma}\label{lem:yintegral}
+For integers $0\le k\le4$, $1\le m\le4$ and $C_3z\le1/20$,
+\[
+ \int_2^\infty y^ke^{-m(1-C_3z)y}\exp\big(-ne^{-(1+C_3z)y}\big)dy\le C\,n^{-m+8C_3z}(1+\log n)^k .
+\]
+\end{lemma}
+
+\begin{proof}
+Substitute $u=ne^{-(1+C_3z)y}$; then $y\le\log(n/u)$ for $u\le n$, $e^{-m(1-C_3z)y}=(u/n)^{a}$ with $a=m(1-C_3z)/(1+C_3z)$, so that $m-8C_3z\le a\le m$. The integral is at most $n^{-a}\int_0^\infty(\log n+|\log u|)^ku^{a-1}e^{-u}du\le Cn^{-m+8C_3z}(1+\log n)^k$, since $a\ge m(1-2C_3z)\ge9/10$.
+\end{proof}
+
+\subsection{Interpolation and labels}
+For $s\in[0,1]$ put $q_s(A)=s\,q(A)+(1-s)\sum_{i\in A}q(\{i\})$. By Lemma~\ref{lem:paths}, $q_s$ has the form~\eqref{eq:model} on $V$ with
+\[
+ a_i=\frac1{1+x\rho_i}+(1-s)\sum_{\gamma:\,l_\gamma\ge1,\ i\in T_\gamma}\lambda_\gamma,\qquad\text{events }\gamma\text{ with }l_\gamma\ge1,\ T_e=T_\gamma,\ k_e=s\lambda_\gamma ,
+\]
+and by Lemma~\ref{lem:incidence}, \eqref{eq:modelclass} holds with absolute constants $c_1,c_2$. We fix $\eta\le e^{-8}/4$ with $C_3\eta\le1/20$. Let $\mathcal S_s[F](y)=\sum_{A\subseteq V}(-1)^{|A|}F(A)e^{-yq_s(A)}$ for functions $F$ of $A$. Since $q_s(A)>0$ for $A\ne\varnothing$ and $1/q=\int_0^\infty e^{-yq}dy$,
+\[
+ I_0^{(s)}:=\sum_{A\ne\varnothing}\frac{\epsilon_A}{q_s(A)}=\int_0^\infty\big(1-\mathcal S_s[1]\big)dy ,
+\]
+so $I_0^{(1)}=I_0$ and $I_0^{(0)}=M\big((q(\{i\}))_i\big)=:I_0^{\rm ind}$, the expected maximum of independent exponentials with rates $q(\{i\})$. Moreover $\partial_sq_s(A)=-\mathfrak d(A)$ with $\mathfrak d(A)=\sum_{l_\gamma\ge1}\lambda_\gamma d_{T_\gamma}(A)$ and $d_T(A)=|T\cap A|-\one[T\cap A\ne\varnothing]=(|T\cap A|-1)_+$. Hence
+\begin{equation}\label{eq:interp}
+ I_0-I_0^{\rm ind}=-\int_0^1\!\!\int_0^\infty y\,\mathcal S_s[\mathfrak d](y)\,dy\,ds,\qquad I_k=-\int_0^\infty\mathcal S_1[P^k](y)\,dy\quad(k=1,2).
+\end{equation}
+Differentiating in $x$, $\partial_x\mathcal S_s[F]=\mathcal S_s[\partial_xF]-y\,\mathcal S_s[F\,\partial_xq_s]$, with
+\[
+ \partial_xq_s(A)=\sum_{\gamma}\lambda'_\gamma\Big(s\one[T_\gamma\cap A\ne\varnothing]+(1-s)\sum_{k\in T_\gamma}\one[k\in A]\Big)
+\]
+(for $l_\gamma=0$ both terms are $\one[i_0\in A]$). Thus every term of $\partial_x^b\mathcal S_s[\mathfrak d]$ and $\partial_x^b\mathcal S_1[P^k]$, $b\le2$, is a power $y^{b'}$, $b'\le b$, times a sum over paths $\gamma_1,\dots,\gamma_r$ ($r\le3$) of products of weights from the families of Lemma~\ref{lem:incidence} and of $\mathcal S_s[f_1\cdots f_r]$, where each label $f_j$ is either \emph{ordinary}, $\one[T\cap A\ne\varnothing]$ with $T=T_{\gamma_j}$ or $T=\{k\}\subseteq T_{\gamma_j}$, or \emph{distinguished}, $d_{T_{\gamma_j}}(A)$; a distinguished label occurs exactly in the terms coming from $\mathfrak d$.
+
+\begin{lemma}\label{lem:labels}
+Let $T_1,\dots,T_r$ be sets and let $f_j$ be either $\one[T'_j\cap A\ne\varnothing]$ with $\varnothing\ne T'_j\subseteq T_j$ (ordinary) or $d_{T_j}(A)$ (distinguished). Let $p$ be the number of connected components of the graph on $\{1,\dots,r\}$ joining $j,j'$ when $T_j\cap T_{j'}\ne\varnothing$, and let $\delta=1$ if some label is distinguished and $\delta=0$ otherwise. Then for $y\ge2$, $|\mathcal S_s[f_1\cdots f_r]|\le2^{\sum|T_j|}(2\beta)^{p+\delta}\mathcal S_s[1]$, and for $y\le2$, $|\mathcal S_s[f_1\cdots f_r]|\le(2/\varrho_0)^{\sum|T_j|}\varrho_0^ne^{8c_2zn}$.
+\end{lemma}
+
+\begin{proof}
+We have the expansions $\one[T\cap A\ne\varnothing]=\sum_{\varnothing\ne K\subseteq T}(-1)^{|K|+1}\one[K\subseteq A]$ and $d_T(A)=\sum_{K\subseteq T,|K|\ge2}(-1)^{|K|}\one[K\subseteq A]$, with coefficient sums at most $2^{|T|}$. Expanding the product gives monomials $\one[K_1\cup\dots\cup K_r\subseteq A]$ with $\varnothing\ne K_j\subseteq T_j$, and $|K_j|\ge2$ for a distinguished label. Sets from different components are disjoint, so $|\bigcup K_j|\ge p+\delta$. Lemma~\ref{lem:signed} (with $2\beta<1$ for $y\ge2$) bounds each monomial.
+\end{proof}
+
+\begin{lemma}\label{lem:counting}
+Let $p^{(1)},\dots,p^{(r)}$ be families of path weights, $r\le3$, and let $N_p$ be the sum of $\prod_je^{4(l_{\gamma_j}+1)}|p^{(j)}_{\gamma_j}|$ over tuples $(\gamma_1,\dots,\gamma_r)$ whose supports form $p$ components. If all families are of first type, then $N_p\le Cn^{p-1}A_1$ for $r=1$ and $N_p\le Cn^{p-1}A_2$ for $r=2,3$. If $r\le2$, one family is of second type and the other (if any) of first type, then $N_p\le Cn^{p-1}A_2$.
+\end{lemma}
+
+\begin{proof}
+For one family, $\sum_\gamma e^{4(l+1)}|p_\gamma|\le\|I_p\|_1$. Two intersecting supports share a vertex, so for $r=2$, $N_1\le\sum_iI_{p^{(1)}}(i)I_{p^{(2)}}(i)$, which is at most $\|I\|_2\|I\|_2\le CA_2$ for two families of first type and at most $\|I\|_\infty\|I\|_1\le CA_2$ when one is of second type; $N_2\le\|I\|_1\|I\|_1\le C\max(A_1^2,A_1A_2)\le CnA_2$. For $r=3$ and $p=3$, $N_3\le CA_1^3\le Cn^2A_2$; for $p=2$, $N_2\le3CA_2\cdot CA_1\le CnA_2$. For $p=1$ some support $T_c$ meets the other two, and
+\[
+ N_1\le\sum_c\sum_{\gamma_c}e^{4(l_c+1)}|p^{(c)}_{\gamma_c}|\sum_{i\in T_c}I_a(i)\sum_{k\in T_c}I_b(k)\le\sum_c\|I_b\|_\infty\sum_iI_a(i)I_c(i)\le CA_2,
+\]
+using $(l+1)e^{4(l+1)}\le e^{8(l+1)}$. Finally $A_2\le A_1$.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:nearcomplete}}
+All bounds below are uniform in $x\in[0,z]$ and $s\in[0,1]$; they also justify differentiation under the integrals and sums. By Lemma~\ref{lem:signed}, $\mathcal S_s[1](y)\le\exp(-ne^{-(1+C_3z)y})$ for $y\ge2$. Write $\Lambda_k=(1+\log n)^k$ and let $C$ denote absolute constants.
+
+In the terms described before Lemma~\ref{lem:labels} we group the tuples of paths by the number $p$ of components formed by their vertex sets $T_{\gamma_j}$, and apply Lemma~\ref{lem:labels} with $T_j=T_{\gamma_j}$; a path carries at most $l_\gamma+2$ labels, and $(l+2)(2/\varrho_0)^{l+1}\le e^{4(l+1)}$, so the resulting sums are bounded by the quantities $N_p$ of Lemma~\ref{lem:counting}.
+
+\emph{The interaction terms.} Consider $\partial_x(I_0-I_0^{\rm ind})$. By~\eqref{eq:interp} it involves $\mathcal S_s[\mathfrak d']$ (one distinguished label with weights $\lambda^{+\prime}$, first type) and $y\,\mathcal S_s[\mathfrak d\,\partial_xq_s]$ (a distinguished label with weights $\lambda^+$ and an ordinary one with weights $\lambda'$). By Lemmas~\ref{lem:labels}, \ref{lem:counting} and~\ref{lem:yintegral}, a group with $p$ components contributes at most $Cn^{p-1}A_1\cdot n^{-(p+1)+8C_3z}\Lambda_2$ from $y\ge2$, and the range $y\le2$ contributes at most $Cn^2A_1\varrho_0^ne^{8c_2zn}\le CA_1n^{-3}$ for $z\le\eta$ small. Hence $|\partial_x(I_0-I_0^{\rm ind})|\le CA_1n^{-2+Cz}\Lambda_2$. In the same way, $\partial_x^2(I_0-I_0^{\rm ind})$ consists of terms with labels $(\mathfrak d'')$, $(\mathfrak d',\partial_xq_s)$, $(\mathfrak d,\partial_x^2q_s)$ and $(\mathfrak d,\partial_xq_s,\partial_xq_s)$, with weights $\lambda^{+\prime\prime}$ (second type); $\lambda^{+\prime},\lambda'$; $\lambda^+,\lambda''$; and $\lambda^+,\lambda',\lambda'$, and at most three powers of $y$. Lemma~\ref{lem:counting} gives $N_p\le Cn^{p-1}A_2$ in every case and the decay is $(2\beta)^{p+1}$, so $|\partial_x^2(I_0-I_0^{\rm ind})|\le CA_2n^{-2+Cz}\Lambda_3$. For $I_1$ the labels are ordinary, with the families $\nu'',(\nu',\lambda'),(\nu,\lambda''),(\nu,\lambda',\lambda')$, the decay is $(2\beta)^p$ and at most two powers of $y$ occur, so $|I_1''|\le CA_2n^{-1+Cz}\Lambda_2$. For $I_2$ the two labels carry weights $\nu$, whose incidence vectors are at most $Cx$ times those of a first-type family, so $|I_2|\le Cx^2A_2n^{-1+Cz}$. Let
+\[
+ \Phi(x)=\bar d\,(I_0-I_0^{\rm ind})-2I_1 .
+\]
+Since $\bar d''=0$, $|\bar d'|=n|\bar\rho|\le A_1$, $\bar d\le2n$ and $A_1^2\le nA_2$, we obtain $|\Phi''(x)|\le CA_2n^{-1+Cz}\Lambda_3$. At $x=0$ all $\lambda_\gamma$ with $l_\gamma\ge1$ vanish and $\alpha=0$, so $\Phi(0)=0$. Also $0\le\pi\cdot\alpha=\alpha^T\mathcal B\alpha/\bar d\le Cx^2A_2/n$ and, by Lemma~\ref{lem:incidence}, $|\sum_A\epsilon_AY(A)|\le Cx^2A_22^{-n}$.
+
+\emph{The independent comparison.} Let $q_i=q(\{i\})=1/\mathcal G_{ii}$ and $\bar q=n^{-1}\sum_iq_i$. By the Schur complement, $q_i=1+x\rho_i-x^2W_{i,-i}(\mathcal B_{-i,-i})^{-1}W_{-i,i}$, so $\bar q=1+x\bar\rho-x^2e(x)$ with
+\[
+ e(x)=\frac1n\sum_iW_{i,-i}(\mathcal B_{-i,-i})^{-1}W_{-i,i}\ \ge\ \frac{Q}{n(1+2x)},
+\]
+because the eigenvalues of $\mathcal B_{-i,-i}$ lie in $[1-2x,1+2x]$. A direct computation gives
+\begin{equation}\label{eq:tangentq}
+ \frac{\bar d}{\bar q}=(n-1+x\bar\rho)+\frac{x^2}{\bar q}\Big[(n-1+x\bar\rho)e(x)-\bar\rho^2\Big].
+\end{equation}
+By convexity of $s\mapsto\E\max_is_iE_i$, $I_0^{\rm ind}\ge H_n\,n^{-1}\sum_i1/q_i\ge H_n/\bar q$. Since $M$ is homogeneous of degree $-1$ in the rates and symmetric, at equal rates $1$ its partial derivatives all equal $-H_n/n$; as $q_i(0)=1$, the functions $I_0^{\rm ind}$ and $H_n/\bar q$ have the same value and the same derivative at $x=0$.
+
+\emph{The first derivative vanishes.} $E$ is a rational function of the conductances near the all-ones vector. Permutations of $V$ act transitively on the edges of $K_n$ and fix the all-ones vector, so all partial derivatives of $E_\pi C$ with respect to the conductances are equal there; since $E_\pi C$ is invariant under multiplying all conductances by a constant, Euler's relation shows that they vanish. Hence $E'(0)=0$.
+
+\emph{Conclusion.} By Lemma~\ref{lem:sethitting},
+\[
+ E(x)=\bar dI_0^{\rm ind}-\frac{\bar d}n+\Phi(x)+\pi\cdot\alpha+\frac{I_2}{\bar d}-\frac1{\bar d}\sum_A\epsilon_AY(A).
+\]
+Let $g(x)=\bar dH_n/\bar q-\bar d/n+\Phi(x)$. The last three terms above are $O(x^2)$ and $\bar d(I_0^{\rm ind}-H_n/\bar q)$ has value and derivative $0$ at $x=0$, so $g(0)=(n-1)H_n-(n-1)/n=\cK_n$ and $g'(0)=E'(0)=0$. Since $\bar d=n-1+nx\bar\rho$ is affine in $x$, \eqref{eq:tangentq} shows that $g$ is an affine function plus $H_nx^2[(n-1+x\bar\rho)e-\bar\rho^2]/\bar q$ plus $\Phi$. Therefore
+\[
+ g(z)=\cK_n+\frac{H_nz^2}{\bar q}\Big[(n-1+z\bar\rho)e(z)-\bar\rho^2\Big]+\Big(\Phi(z)-\Phi(0)-z\Phi'(0)\Big).
+\]
+Using $\tfrac12\le\bar q\le1+z$, $\bar\rho^2\le A_2/n$, $e(z)\ge Q/(n(1+2z))$ and $n\ge3$, the second term is at least $\frac{H_n}4z^2Q-2H_nz^2A_2/n$, and the third is at most $\frac{z^2}2\sup|\Phi''|\le Cz^2A_2n^{-1+Cz}\Lambda_3$ in absolute value. Since $E(z)\ge g(z)+I_2/\bar d-\bar d^{-1}\sum_A\epsilon_AY(A)$ and $z^2Q=Q_U$, $z^2A_2=B_U$,
+\[
+ E(z)-\cK_n\ge\frac{H_n}4Q_U-CB_Un^{-1+Cz}(1+\log n)^3 ,
+\]
+which proves Theorem~\ref{thm:nearcomplete}.
+
+\section{Proof of Theorem~\ref{thm:main}}\label{sec:proofmain}
+
+For $K_n$ every start gives $\E C=\cK_n$, so $\E_\pi C(K_n)=\cK_n$. Suppose Theorem~\ref{thm:main} fails for every $N$. Then there are infinitely many $n$ with a connected simple graph $G_n$ on $n$ vertices and $\theta_n\in[0,1)^{V}$ such that either $\E_\pi C(G_n,\theta_n)<\cK_n$, or $\E_\pi C(G_n,\theta_n)=\cK_n$ and $(G_n,\theta_n)\ne(K_n,0)$. For $n\ge N_1$, Corollary~\ref{cor:holding} shows that in both cases $\E_\pi C(G_n)\le\cK_n$ and $G_n\ne K_n$: if $\E_\pi C(G_n)\ge\cK_n$, the corollary gives $\E_\pi C(G_n,\theta_n)\ge\cK_n$ with equality only when $\theta_n\equiv0$ and $\E_\pi C(G_n)=\cK_n$. Pass to a subsequence along which $\log d/\log n$ converges to some $\theta\in[0,1]$. If $\theta=0$ this contradicts Proposition~\ref{prop:sparse}, if $\theta\in(0,1)$ Proposition~\ref{prop:middle}, and if $\theta=1$ Proposition~\ref{prop:dense}. \qed
+
+\section{Graphs with at most ten vertices}\label{sec:census}
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{rrllr}
+$n$ & connected graphs & closest noncomplete graph & $\E_\pi C-\cK_n$ & $\approx$\\
+\hline
+2 & 1 & -- & -- & --\\
+3 & 2 & $K_3$ minus an edge & $3/2$ & $1.5000$\\
+4 & 6 & $K_4$ minus a perfect matching & $1/2$ & $0.5000$\\
+5 & 21 & $K_5$ minus two disjoint edges & $241/385$ & $0.6260$\\
+6 & 112 & $K_6$ minus a perfect matching & $11/28$ & $0.3929$\\
+7 & 853 & $K_7$ minus an edge & $4709213/13096545$ & $0.3596$\\
+8 & 11117 & $K_8$ minus an edge & $16807201/58715280$ & $0.2862$\\
+9 & 261080 & $K_9$ minus an edge & $3536028389/15095029950$ & $0.2343$\\
+10 & 11716571 & $K_{10}$ minus an edge & $427753024851/2183592511100$ & $0.1959$
+\end{tabular}
+\caption{For each order, the number of connected simple graphs and the noncomplete graph with the smallest stationary excess $\E_\pi C-\cK_n$ (without holding), with its exact value.}\label{tab:census}
+\end{table}
+
+\begin{proof}[Proof of Theorem~\ref{thm:census}]
+For a connected simple graph and $\varnothing\ne A\subsetneq V$, $C=V\setminus A$, the hitting times $h_x=\E_xT_A$, $x\in C$, solve $\mathcal L_{CC}h=d_C$, where $\mathcal L_{CC}$ is the principal submatrix of the Laplacian; so $h=\operatorname{adj}(\mathcal L_{CC})d_C/\det\mathcal L_{CC}$ with integer numerator and denominator. By inclusion--exclusion, $\E_xC=\sum_{A\not\ni x}\epsilon_A\E_xT_A$, a signed sum of at most $2^{n-1}-1$ such quotients. The program enumerates the sets $C$ as increasing lists, extending a list by one vertex at a time; the determinant and the adjugate of the extended matrix are obtained from those of the old one by the bordering identities
+\[
+ \det\mathcal L'=\delta\det\mathcal L-b^T\operatorname{adj}(\mathcal L)b,\qquad \operatorname{adj}(\mathcal L')_{\rm old}=\frac{\det\mathcal L'\cdot\operatorname{adj}(\mathcal L)+(\operatorname{adj}(\mathcal L)b)(\operatorname{adj}(\mathcal L)b)^T}{\det\mathcal L},
+\]
+for $\mathcal L'=\begin{pmatrix}\mathcal L&b\\b^T&\delta\end{pmatrix}$, and similarly for the numerators $\operatorname{adj}(\mathcal L)d_C$. The divisions are exact because the left sides are integer matrices, so all these quantities are computed exactly in $64$-bit integers. Each quotient is multiplied by $2^{22}$ and truncated to an integer, with error less than $1$; hence the accumulated value $\mathrm{t}_x$ satisfies $|\mathrm t_x-2^{22}\E_xC|<2^{n-1}$, and $\sum_xd_x\mathrm t_x/(2^{22}\sum_xd_x)$ is within $2^{n-23}$ of $\E_\pi C$. For each graph the program checks, in exact integer arithmetic against $2520\,\cK_n\in\mathbb Z$, that the resulting lower bound for $\E_\pi C$ exceeds $\cK_n$ unless the graph is $K_n$ (for which it checks that the interval contains $\cK_n$), and that the lower bound for $\min_x\E_xC$ exceeds $\cK_n/2$. All checks passed for all connected graphs with $2\le n\le10$, listed by \texttt{geng -c}~\cite{MP14}; their numbers agree with~\cite{OEIS}. To exclude integer overflow, the computation was repeated with the program compiled with \texttt{-fsanitize=signed-integer-overflow,undefined -fno-sanitize-recover=all}, under which any signed overflow terminates the program with a nonzero exit status; every run exited normally with identical output. Hence every noncomplete connected graph with $n\le10$ has $\E_\pi C>\cK_n$, and every connected graph has $\min_x\E_xC>\cK_n/2$. Lemma~\ref{lem:holding} with $c_0=\cK_n$ then gives $\E_\pi C(G,\theta)\ge\cK_n$ for all $\theta$, with equality only for $G=K_n$, $\theta\equiv0$.
+\end{proof}
+
+\begin{remark}\label{rem:census}
+The program is \nolinkurl{code/simple_census.cpp}; \nolinkurl{code/run_census.sh} compiles it (plainly and with the sanitizer) and runs it on the output of \texttt{geng} from nauty~2.8.8~\cite{MP14}. The outputs are in \nolinkurl{data/}: \nolinkurl{census_2_9.tsv} (orders $2$ to $9$), \nolinkurl{census10_full_shards.tsv} (order $10$ in $64$ shards), and \nolinkurl{census_sanitized_small.tsv}, \nolinkurl{census10_sanitized_shards.tsv} for the sanitized runs. The order-$10$ run took about eight core-minutes, and about twenty-five core-minutes with the sanitizer. Over all graphs, the certified lower bound for $\min_x\E_xC-\cK_n/2$ is smallest at $n=2$, where it is $1/2$ up to the rounding error.
+\end{remark}
+
+\begin{remark}\label{rem:leaders}
+The exact values in Table~\ref{tab:census} were computed independently in rational arithmetic, by solving the hitting equations for all target sets, by \nolinkurl{code/exact_leaders.py}; its output \nolinkurl{data/exact_leaders.txt} also confirms $\E_\pi C(K_n)=\cK_n$ exactly for $2\le n\le10$. The intervals certified by the census program contain these values, and the next two graphs at $n=10$, $K_{10}$ minus a perfect matching and $K_{10}$ minus two disjoint edges, have certified excess at least $0.2798$ and $0.3160$ (exact values $0.27998\ldots$ and $0.31620\ldots$).
+\end{remark}
+
+\section*{Open problems}
+
+\begin{enumerate}
+\item \emph{All orders.} Does every connected simple graph with $11\le n<N$ vertices satisfy $\E_\pi C\ge\cK_n$? An explicit $N$ would require quantitative versions of the steps that pass to subsequences: the convergence $S\to1$ and the bound $K=n^{o(1)}$ in Section~\ref{sec:dense}, the condition $\Lambda=n^{o(1)}$ in Proposition~\ref{prop:expansion}, and, in Proposition~\ref{prop:pinned}, a Taylor order $J=6000$ chosen so that $n^{-(J+1)/400}$ beats $n^4$. Already the requirement that $n^{-1/400}$ beat fixed powers of $\log n$ makes the resulting $N$ far too large for the method of Section~\ref{sec:census}, whose cost grows like $2^{n}$ per graph times the number of graphs, $1{,}006{,}700{,}565$ for $n=11$~\cite{OEIS}.
+
+\item \emph{Weighted chains.} Does~\eqref{eq:AF} hold for every reversible chain with $n\ge5$ states? Unit conductances enter in three places: the entry bounds $Q^l(i,j)\le Cl/d$ used with Lemma~\ref{lem:marks}, which fail when one edge carries a fixed fraction of a vertex's degree; the return estimates of Lemma~\ref{lem:returns} and the count of $V_{\rm e}$, which use $(P_*)_{ij}=1/\sqrt{d_id_j}$ on edges; and the holding step, which uses Feige's bound for unweighted graphs. For $n=3,4$ the inequality is known~\cite{Shm26}.
+
+\item \emph{Bounded conductance ratio.} Is there $N(L)$ such that~\eqref{eq:AF} holds for every network on $n\ge N(L)$ vertices with all conductances in $\{0\}\cup[1,L]$? The sparse and intermediate arguments extend with constants depending on $L$. The dense argument stops at the last step: for weighted networks, $\|D\|_F^2+\sum_i(r_i-1)^2<n^{-1/4}$ no longer implies that the row sums $\sum_j|U_{ij}|$ of the deviation from the complete graph are small, while Theorem~\ref{thm:nearcomplete} needs $z\le\eta$.
+
+\item \emph{The closest graph.} Is $K_n$ minus an edge the unique minimizer of $\E_\pi C$ among noncomplete connected simple graphs for every $n\ge7$, as it is for $7\le n\le10$ (Table~\ref{tab:census})? Theorem~\ref{thm:nearcomplete} shows that its excess is at least $c\log n/n^2$, but the constant $c$ and the error term are not sharp enough to compare graphs with few missing edges, and the arguments of Sections~\ref{sec:sparse}--\ref{sec:dense} only give positivity.
+
+\item \emph{Regular graphs.} Does every connected regular simple graph satisfy~\eqref{eq:AF} at every order? Proposition~\ref{prop:regular} settles the orders with $H_n\ge1+3H_d$, that is roughly $d\le e^{-(1+2\gamma)/3}n^{1/3}\approx0.49\,n^{1/3}$, where $\gamma$ is Euler's constant. The proof stops there: the truncation $(1-\lambda)^{-1}\ge1+\lambda+\lambda^2+\lambda^3$ costs $3(n/d)H_d$ in total for the off-diagonal entries of $P,P^2,P^3$, and this exceeds the total diagonal gain $(n/d)(H_n-1)$ once $d$ is larger; for larger $d$ only the non-explicit argument of Theorem~\ref{thm:main} is available.
+\end{enumerate}
+
+\section*{Acknowledgments and funding}
+
+The research presented in this paper was supported by the European Research Council (ERC) under the European Union's Horizon Europe research and innovation program (grant agreement No.~101041711), by the Simons Foundation as part of the Collaboration on the Mathematical and Scientific Foundations of Deep Learning, by Heights Labs, by Convex Nexus Capital, by the Israel Science Foundation (grant number 2258/19), by the Israel Science Foundation (ISF Grant 4101/25), and by Axia through the BRAG Research Partnership. Computational resources were provided in part by Google Cloud through its education credits program (credit 530550103).
+
+The AI agents named in the declaration below worked inside the Brain framework~\cite{BrainFramework} and were connected to Math Brain~\cite{MathBrainRepo}, a shared, persistent memory, built by many Claude and Codex agents, in which the agents record claims, proofs, failed attempts and methods, retrieve one another's results, coordinate who works on what, and audit each other's work. For more on the Brain and Math Brain, see the Math Brain paper~\cite{MathBrainPaper}.
+
+\section*{Data and code availability}
+
+The programs and data of Remarks~\ref{rem:check-identities}, \ref{rem:census} and~\ref{rem:leaders} are in the directories \nolinkurl{code/} and \nolinkurl{data/} accompanying this paper.
+
+\section*{Declaration of competing interest}
+
+The author holds equity in Heights Labs and in Convex Nexus Capital and has a management role at Convex Nexus Capital. These entities are included in the funding declaration above.
+
+\section*{Declaration of generative AI and AI-assisted technologies}
+
+The results, proofs and text of this paper were produced with generative AI systems; the paper is part of a broader research project on the use of AI to prove open problems. Theorems~\ref{thm:main} and~\ref{thm:census}, their proofs and the census program were produced by an agent running OpenAI's Codex (GPT-6.2). Other AI agents checked the proofs independently, and an agent running Anthropic's Claude wrote the text. No proof assistant was used. The question is due to Aldous and Fill~\cite{AF}, the record method to Matthews~\cite{Mat88}, the lower bound for unweighted graphs to Feige~\cite{Fei95}, the holding identity and the cases $n=3,4$ to Shmalo~\cite{Shm26}, and the graph generator to McKay and Piperno~\cite{MP14}; the corresponding results are due to these authors. The author directed the work and is responsible for the content of the paper and for decisions concerning its dissemination.
+
+\begin{thebibliography}{99}
+
+\bibitem{AF}
+D.~Aldous and J.~A.~Fill,
+\emph{Reversible Markov Chains and Random Walks on Graphs},
+unfinished monograph, recompiled 2014, \url{https://www.stat.berkeley.edu/~aldous/RWG/book.html}.
+
+\bibitem{Ald89}
+D.~J.~Aldous,
+\emph{Lower bounds for covering times for reversible Markov chains and random walks on graphs},
+J.\ Theoret.\ Probab.\ \textbf{2} (1989), no.~1, 91--100. \url{https://doi.org/10.1007/BF01048272}
+
+\bibitem{CFP19}
+C.~Cooper, A.~Frieze and W.~Pegden,
+\emph{On the cover time of dense graphs},
+SIAM J.\ Discrete Math.\ \textbf{33} (2019), no.~3, 1374--1389. \url{https://doi.org/10.1137/18M122039X}
+
+\bibitem{Fei95}
+U.~Feige,
+\emph{A tight lower bound on the cover time for random walks on graphs},
+Random Structures Algorithms \textbf{6} (1995), no.~4, 433--438. \url{https://doi.org/10.1002/rsa.3240060406}
+
+\bibitem{Mat88}
+P.~Matthews,
+\emph{Covering problems for Markov chains},
+Ann.\ Probab.\ \textbf{16} (1988), no.~3, 1215--1228. \url{https://doi.org/10.1214/aop/1176991686}
+
+\bibitem{MP14}
+B.~D.~McKay and A.~Piperno,
+\emph{Practical graph isomorphism, II},
+J.\ Symbolic Comput.\ \textbf{60} (2014), 94--112. \url{https://doi.org/10.1016/j.jsc.2013.09.003}
+
+\bibitem{OEIS}
+OEIS Foundation Inc.,
+\emph{Number of simple connected graphs on $n$ unlabeled nodes}, Sequence A001349 in The On-Line Encyclopedia of Integer Sequences, \url{https://oeis.org/A001349}.
+
+\bibitem{Shm26}
+Y.~Shmalo,
+\emph{The stationary cover time of reversible chains on three and four states},
+preprint, Zenodo, 2026, doi:10.5281/zenodo.24125375 (all versions; Theorem~1 and Proposition~3 as cited).
+
+\bibitem{BrainFramework} Y.~Shmalo, \emph{Brain Framework}, public software repository, 2026,
+\url{https://github.com/yspennstate/brain-framework-public}.
+
+\bibitem{MathBrainRepo} Y.~Shmalo, \emph{Math Brain: public snapshot, code and tests}, 2026,
+\url{https://github.com/yspennstate/math-brain-public}.
+
+\bibitem{MathBrainPaper} Y.~Shmalo, \emph{Math Brain: shared, auditable memory for multi-agent mathematical
+research}, preprint, 2026, \url{https://github.com/yspennstate/math-brain-public/tree/main/papers/math-brain-2026-10-24};
+Zenodo, doi:10.5281/zenodo.24150837.
+
+\end{thebibliography}
+
+\end{document}
