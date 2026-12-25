@@ -1,5 +1,7 @@
 # The complete graph minimizes the stationary cover time among large connected graphs
 
+Zenodo: [doi:10.5281/zenodo.24981111](https://doi.org/10.5281/zenodo.24981111) (all versions).
+
 Yitzchak Shmalo
 
 Let C be the cover time of simple random walk on a connected simple graph with n vertices, started from its stationary distribution, with the starting vertex counted as visited. Aldous and Fill asked whether every reversible Markov chain on n states satisfies E_pi[C] >= (n-1) H_(n-1), the value for the complete graph K_n, where H_m = 1 + 1/2 + ... + 1/m. We prove this inequality for simple random walk on every connected simple graph with n >= N vertices, where N is an absolute but non-explicit constant, also after adding arbitrary holding probabilities at the vertices. Equality holds only for K_n without holding. By an exact integer computation the same statement holds for all 11,989,763 connected simple graphs with 2 <= n <= 10 vertices. The orders 11 <= n < N and chains with general conductances are not covered. The proof combines a weighted form of Matthews' record identity, which treats graphs of average degree n^theta with theta < 1/2, with an expansion of the probability of covering a set of vertices by a given time, which treats average degrees n^(1/2+o(1)) and larger; graphs close to K_n are handled by a second-order expansion along the segment from K_n.
